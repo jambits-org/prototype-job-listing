@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeaSearch — Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:12px;--rsm:7px;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ink);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.logo{font-family:var(--font-head);font-size:28px;font-weight:700;color:#fff;margin-bottom:6px;text-align:center}
+.logo span{color:#3589D4}
+.logo-sub{font-size:12px;color:#4CAF52;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:40px}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:#4CAF52}
+.card{background:var(--ink2);border:1px solid #2E2D2A;border-radius:var(--r);padding:32px;width:100%;max-width:420px}
+.card-title{font-size:16px;font-weight:500;color:#fff;margin-bottom:6px;font-family:var(--font-head)}
+.card-sub{font-size:13px;color:var(--ink3);margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input{width:100%;background:#1A1917;border:1px solid #3A3835;border-radius:var(--rsm);padding:10px 14px;font-size:14px;color:#fff;font-family:var(--mono);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--sea3)}
+.field input::placeholder{color:#3A3835}
+.btn{width:100%;padding:11px;font-size:13px;font-weight:500;border-radius:var(--rsm);border:none;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-primary{background:var(--sea);color:#fff}
+.btn-primary:hover{background:var(--sea2)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.err{font-size:12px;color:#E24B4A;margin-top:8px;display:none}
+/* Role picker */
+.role-picker{display:none;margin-top:24px}
+.rp-title{font-size:13px;color:var(--ink3);margin-bottom:14px;text-align:center}
+.rp-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-opt{background:#1A1917;border:1.5px solid #3A3835;border-radius:var(--r);padding:20px 16px;cursor:pointer;text-align:center;transition:all .2s}
+.rp-opt:hover{border-color:var(--sea3);background:#1E2A38}
+.rp-opt.selected{border-color:var(--sea3);background:#0D2035}
+.rp-ico{font-size:28px;margin-bottom:8px}
+.rp-lbl{font-size:13px;font-weight:500;color:#fff;margin-bottom:3px}
+.rp-sub{font-size:11px;color:var(--ink3)}
+.rp-go{margin-top:14px;display:none}
+/* Switcher bar (shown when already logged in) */
+.switcher{position:fixed;top:16px;right:16px;background:var(--ink2);border:1px solid #3A3835;border-radius:var(--rsm);padding:6px 10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
+.sw-btn{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--font)}
+.sw-btn:hover{background:#2E2D2A;color:#fff}
+.sw-btn.active{background:var(--sea);color:#fff;border-color:var(--sea)}
+</style>
+</head>
+<body>
+<div class="logo">Sea<span>Search</span></div>
+<div class="logo-sub"><div class="logo-dot"></div>Executive Recruitment Platform</div>
+
+<div class="card">
+  <div class="card-title">Welcome to SeaSearch</div>
+  <div class="card-sub">Enter your access code to continue</div>
+
+  <div id="code-section">
+    <div class="field">
+      <label>Access Code</label>
+      <input type="text" id="code-input" placeholder="Enter code…" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" id="verify-btn" onclick="verifyCode()">Continue →</button>
+    <div class="err" id="code-err">Invalid access code. Please try again.</div>
+  </div>
+
+  <div class="role-picker" id="role-picker">
+    <div class="rp-title">How would you like to use SeaSearch today?</div>
+    <div class="rp-options">
+      <div class="rp-opt" id="opt-client" onclick="selectRole('client')">
+        <div class="rp-ico">🏢</div>
+        <div class="rp-lbl">I'm a Client</div>
+        <div class="rp-sub">Post jobs, review candidates</div>
+      </div>
+      <div class="rp-opt" id="opt-recruiter" onclick="selectRole('recruiter')">
+        <div class="rp-ico">🔍</div>
+        <div class="rp-lbl">I'm a Recruiter</div>
+        <div class="rp-sub">Find roles, manage pipeline</div>
+      </div>
+    </div>
+    <div class="rp-go" id="rp-go">
+      <button class="btn btn-primary" onclick="goToDashboard()">Enter as <span id="role-label">—</span> →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let selectedRole = null;
+
+// Check if already logged in
+const stored = localStorage.getItem('ss_session');
+if (stored) {
+  const s = JSON.parse(stored);
+  // Show switcher
+  const sw = document.createElement('div');
+  sw.className = 'switcher';
+  sw.innerHTML = `
+    Logged in as <strong style="color:#fff">${s.name}</strong>
+    <button class="sw-btn ${s.role==='client'?'active':''}" onclick="switchRole('client')">Client</button>
+    <button class="sw-btn ${s.role==='recruiter'?'active':''}" onclick="switchRole('recruiter')">Recruiter</button>
+    <button class="sw-btn" onclick="logout()">Logout</button>
+  `;
+  document.body.appendChild(sw);
+  // Auto-redirect
+  redirectByRole(s.role);
+}
+
+async function verifyCode() {
+  const code = document.getElementById('code-input').value.trim();
+  if (!code) return;
+  const btn = document.getElementById('verify-btn');
+  btn.disabled = true;
+  btn.textContent = 'Verifying…';
+  try {
+    const res = await fetch(`${API}/api/verify-code?code=${encodeURIComponent(code)}`);
+    const data = await res.json();
+    if (data.valid) {
+      document.getElementById('code-section').style.display = 'none';
+      document.getElementById('role-picker').style.display = 'block';
+    } else {
+      document.getElementById('code-err').style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Continue →';
+    }
+  } catch(e) {
+    document.getElementById('code-err').textContent = 'Cannot connect to server. Is the backend running?';
+    document.getElementById('code-err').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Continue →';
+  }
+}
+
+function selectRole(role) {
+  selectedRole = role;
+  document.getElementById('opt-client').classList.toggle('selected', role === 'client');
+  document.getElementById('opt-recruiter').classList.toggle('selected', role === 'recruiter');
+  document.getElementById('role-label').textContent = role === 'client' ? 'Client' : 'Recruiter';
+  document.getElementById('rp-go').style.display = 'block';
+}
+
+async function goToDashboard() {
+  if (!selectedRole) return;
+  // Fetch the first user of that role from the API
+  try {
+    const res = await fetch(`${API}/users/by-role/${selectedRole}`);
+    const users = await res.json();
+    if (!users.length) {
+      alert('No users found. Please run the seed script first: python seed.py');
+      return;
+    }
+    const user = users[0];
+    localStorage.setItem('ss_session', JSON.stringify({
+      id: user.id, name: user.name, role: user.role,
+      company: user.company, avatar_initials: user.avatar_initials
+    }));
+    redirectByRole(selectedRole);
+  } catch(e) {
+    alert('Cannot connect to server. Is the backend running on port 8000?');
+  }
+}
+
+function redirectByRole(role) {
+  if (role === 'client') {
+    window.location.href = '/post-job.html';
+  } else {
+    window.location.href = '/dashboard.html';
+  }
+}
+
+function switchRole(role) {
+  selectedRole = role;
+  goToDashboard();
+}
+
+function logout() {
+  localStorage.removeItem('ss_session');
+  window.location.reload();
+}
+
+document.getElementById('code-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') verifyCode();
+});
+</script>
+</body>
+</html>
