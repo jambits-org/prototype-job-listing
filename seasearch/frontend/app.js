@@ -1,5 +1,8 @@
 // SeaSearch shared app utilities
-const API = 'http://localhost:8000';
+// Auto-detect API base: use current origin in production, localhost in dev
+const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  ? 'http://localhost:8000'
+  : location.origin;
 
 function getSession() {
   const s = localStorage.getItem('ss_session');
