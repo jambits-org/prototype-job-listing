@@ -2,13 +2,35 @@
 // API base: always use current origin since backend serves the frontend
 const API = location.origin;
 
-// ── Prototype ribbon (injected on every page) ────────────────────────────────
+// ── Prototype corner ribbon (top-right, diagonal — no layout impact) ──────────
 (function() {
-  const ribbon = document.createElement('div');
-  ribbon.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#B85C1A;color:#fff;text-align:center;padding:7px 12px;font-family:"DM Sans","DM Mono",monospace,sans-serif;font-size:11px;letter-spacing:.03em;line-height:1.4';
-  ribbon.innerHTML = '⚡ <strong>PROTOTYPE</strong> — This product is in validation phase. Your feedback matters! Built by <a href="https://jambits.io" target="_blank" style="color:#fff;text-decoration:underline">jambits.io</a> — we validate ideas in days, not weeks. <a href="https://jambits.io" target="_blank" style="color:#fff;text-decoration:underline;font-weight:600">jambits.io</a> · <a href="mailto:connect@jambits.io" style="color:#fff;text-decoration:underline;font-weight:600">connect@jambits.io</a>';
-  document.body.prepend(ribbon);
-  document.body.style.paddingTop = (ribbon.offsetHeight) + 'px';
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;top:0;right:0;width:160px;height:160px;overflow:hidden;z-index:99999;pointer-events:none';
+  wrap.innerHTML = `
+    <div style="
+      position:absolute;
+      top:32px;right:-42px;
+      width:170px;
+      background:#B85C1A;
+      color:#fff;
+      text-align:center;
+      padding:7px 0 5px;
+      font-family:'DM Mono',monospace,sans-serif;
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      transform:rotate(45deg);
+      transform-origin:center;
+      box-shadow:0 2px 8px rgba(0,0,0,.25);
+      pointer-events:all;
+      cursor:pointer;
+      line-height:1.3;
+    " onclick="window.open('https://jambits.io','_blank')" title="Prototype — Built by jambits.io">
+      PROTOTYPE<br>
+      <span style="font-size:8px;font-weight:400;opacity:.85;letter-spacing:.04em">jambits.io</span>
+    </div>`;
+  document.body.appendChild(wrap);
 })();
 
 // ── Session (cookie-based, server-validated) ──────────────────────────────────
