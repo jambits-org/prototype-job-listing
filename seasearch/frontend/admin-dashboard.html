@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlaceBoard — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#454340;--mist:#F9F8F5;--mist2:#F2F0EC;--mist3:#E8E5DF;--mist4:#D4D0C8;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby2:#B52525;--ruby-pale:#FBE8E8;--violet:#2D1F6E;--violet-pale:#EEE9FB;--font-head:'Syne',sans-serif;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:12px;--rsm:7px;--rxs:4px;--sidebar:230px;--topbar:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--mist2);color:var(--ink);display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+
+.topbar{height:var(--topbar);background:var(--ink);display:flex;align-items:center;padding:0 20px 0 0;flex-shrink:0;border-bottom:1px solid var(--ink2)}
+.tb-logo-wrap{width:var(--sidebar);flex-shrink:0;display:flex;align-items:center;padding:0 20px;border-right:1px solid var(--ink2);height:100%}
+.logo{font-family:var(--font-head);font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.logo span{color:#3589D4}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:#4CAF52}
+.admin-badge{font-size:9px;background:var(--amber2);color:#fff;padding:2px 8px;border-radius:10px;font-family:var(--mono);margin-left:8px}
+.tb-mid{flex:1;display:flex;align-items:center;padding:0 20px;gap:12px}
+.tb-greet{font-size:13px;color:var(--mist4)}
+.tb-greet b{color:#fff;font-weight:500}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-av{width:32px;height:32px;border-radius:50%;background:var(--amber2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;border:1.5px solid var(--amber2)}
+
+.shell{display:flex;flex:1;overflow:hidden}
+
+.sidebar{width:var(--sidebar);background:var(--ink);flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid var(--ink2)}
+.sb-sec{padding:12px 12px 4px}
+.sb-sec-lbl{font-size:9px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.1em;padding:0 8px;margin-bottom:6px}
+.sbi{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:var(--rxs);cursor:pointer;color:var(--mist4);font-size:12px;transition:all .15s}
+.sbi:hover{background:var(--ink2);color:#fff}
+.sbi.on{background:var(--amber2);color:#fff}
+.sbi-ico{font-size:13px;width:20px;text-align:center;flex-shrink:0}
+.sbi-lbl{flex:1}
+.sbadge{font-size:9px;font-weight:500;background:var(--ruby2);color:#fff;border-radius:10px;padding:1px 6px;font-family:var(--mono)}
+.sb-div{height:1px;background:var(--ink2);margin:8px 12px}
+.sb-bot{margin-top:auto;padding:12px}
+.sb-prof{display:flex;align-items:center;gap:8px;padding:8px;background:var(--ink2);border-radius:var(--rsm);border:1px solid var(--ink3)}
+.sp-av{width:30px;height:30px;border-radius:50%;background:var(--amber2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.sp-name{font-size:12px;font-weight:500;color:#fff}
+.sp-role{font-size:10px;color:var(--mist4)}
+.btn-logout{width:100%;margin-top:8px;font-size:11px;padding:6px 0;border-radius:5px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:var(--font)}
+.btn-logout:hover{color:#fff;background:var(--ink2)}
+
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+.hero{background:var(--ink);padding:24px 28px;border-bottom:1px solid var(--ink2);flex-shrink:0}
+.hero-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.hero-sub{font-size:13px;color:var(--mist4)}
+
+.body{padding:20px 28px;display:flex;flex-direction:column;gap:16px}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sm{background:var(--mist);border:1px solid var(--wire);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.sm-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.sm-ico{font-size:18px}
+.sm-num{font-size:24px;font-weight:700;color:var(--ink);font-family:var(--font-head);letter-spacing:-.02em;line-height:1}
+.sm-lbl{font-size:11px;color:var(--ink3)}
+
+.card{background:var(--mist);border:1px solid var(--wire);border-radius:var(--r);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--wire)}
+.ch-t{font-size:12px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:6px}
+.ch-btn{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--wire2);background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--font)}
+.ch-btn:hover{background:var(--mist3)}
+
+.pr{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--wire)}
+.pr:last-child{border-bottom:none}
+.pr-av{width:32px;height:32px;border-radius:50%;background:var(--sea-pale);color:var(--sea);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.pr-info{flex:1}
+.pr-name{font-size:12px;font-weight:500;color:var(--ink)}
+.pr-email{font-size:11px;color:var(--ink3)}
+.pr-date{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+.pr-actions{display:flex;gap:5px}
+.pr-btn{font-size:10px;padding:4px 10px;border-radius:4px;border:1px solid;cursor:pointer;font-family:var(--font)}
+.pr-btn-approve{border-color:var(--jade2);color:var(--jade2);background:transparent}
+.pr-btn-approve:hover{background:var(--jade-pale)}
+.pr-btn-reject{border-color:var(--ruby2);color:var(--ruby2);background:transparent}
+.pr-btn-reject:hover{background:var(--ruby-pale)}
+
+.empty{text-align:center;padding:24px;color:var(--ink3);font-size:13px}
+
+.g21{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .g21{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-logo-wrap">
+    <div class="logo"><div class="logo-dot"></div>Place<span>Board</span><span class="admin-badge">ADMIN</span></div>
+  </div>
+  <div class="tb-mid">
+    <div class="tb-greet">Admin panel — <b id="greet-name">—</b></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-av" id="tb-av">—</div>
+  </div>
+</div>
+
+<div class="shell">
+<div class="sidebar">
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Admin</div>
+    <a class="sbi on" href="/admin-dashboard"><span class="sbi-ico">▦</span><span class="sbi-lbl">Dashboard</span></a>
+    <a class="sbi" href="/admin-recruiters"><span class="sbi-ico">👥</span><span class="sbi-lbl">Recruiters</span><span class="sbadge" id="sb-pending">0</span></a>
+    <a class="sbi" href="/admin-jobs"><span class="sbi-ico">◫</span><span class="sbi-lbl">Jobs</span></a>
+    <a class="sbi" href="/post-job"><span class="sbi-ico">✚</span><span class="sbi-lbl">Post a job</span></a>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Browse</div>
+    <a class="sbi" href="/job-listings"><span class="sbi-ico">◫</span><span class="sbi-lbl">Job listings</span></a>
+    <a class="sbi" href="/candidates"><span class="sbi-ico">◉</span><span class="sbi-lbl">Candidates</span></a>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-bot">
+    <div class="sb-prof">
+      <div class="sp-av" id="sb-av">—</div>
+      <div><div class="sp-name" id="sb-name">—</div><div class="sp-role">Admin</div></div>
+    </div>
+    <button class="btn-logout" onclick="logout()">Log out</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-title">Admin Dashboard</div>
+    <div class="hero-sub">Manage recruiters, jobs, and platform operations</div>
+  </div>
+
+  <div class="body">
+    <div class="stat-row">
+      <div class="sm"><div class="sm-bar" style="background:var(--amber2)"></div><div class="sm-ico">⏳</div><div class="sm-num" id="stat-pending">—</div><div class="sm-lbl">Pending approvals</div></div>
+      <div class="sm"><div class="sm-bar" style="background:var(--jade2)"></div><div class="sm-ico">👥</div><div class="sm-num" id="stat-recruiters">—</div><div class="sm-lbl">Active recruiters</div></div>
+      <div class="sm"><div class="sm-bar" style="background:var(--sea2)"></div><div class="sm-ico">◫</div><div class="sm-num" id="stat-jobs">—</div><div class="sm-lbl">Active jobs</div></div>
+      <div class="sm"><div class="sm-bar" style="background:#4B3AA8"></div><div class="sm-ico">◉</div><div class="sm-num" id="stat-candidates">—</div><div class="sm-lbl">Total candidates</div></div>
+    </div>
+
+    <div class="g21">
+      <div class="card">
+        <div class="ch">
+          <div class="ch-t">⏳ Pending recruiter approvals</div>
+          <a class="ch-btn" href="/admin-recruiters">View all →</a>
+        </div>
+        <div id="pending-list"><div class="empty">Loading…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">
+          <div class="ch-t">◫ Recent jobs</div>
+          <a class="ch-btn" href="/admin-jobs">View all →</a>
+        </div>
+        <div id="recent-jobs"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+(async () => {
+  const user = await requireAuth(['admin'], '/admin-login');
+  if (!user) return;
+
+  document.getElementById('greet-name').textContent = user.name;
+  document.getElementById('tb-av').textContent = user.avatar_initials;
+  document.getElementById('sb-av').textContent = user.avatar_initials;
+  document.getElementById('sb-name').textContent = user.name;
+
+  try {
+    const [pending, recruiters, jobs, candidates] = await Promise.all([
+      apiGet('/users/pending'),
+      apiGet('/users/?role=recruiter&status=active'),
+      apiGet('/jobs/admin/all'),
+      apiGet('/candidates/'),
+    ]);
+
+    document.getElementById('stat-pending').textContent = pending.length;
+    document.getElementById('stat-recruiters').textContent = recruiters.length;
+    document.getElementById('stat-jobs').textContent = jobs.filter(j => j.status === 'active').length;
+    document.getElementById('stat-candidates').textContent = candidates.length;
+    document.getElementById('sb-pending').textContent = pending.length;
+
+    // Pending list
+    const pendingEl = document.getElementById('pending-list');
+    if (!pending.length) {
+      pendingEl.innerHTML = '<div class="empty">No pending approvals</div>';
+    } else {
+      pendingEl.innerHTML = pending.slice(0, 5).map(u => `
+        <div class="pr" id="pr-${u.id}">
+          <div class="pr-av">${u.avatar_initials}</div>
+          <div class="pr-info">
+            <div class="pr-name">${u.name} <span style="font-size:9px;padding:2px 6px;border-radius:10px;font-family:var(--mono);background:${u.role==='admin'?'var(--amber-pale)':'var(--sea-pale)'};color:${u.role==='admin'?'var(--amber)':'var(--sea)'}">${u.role}</span></div>
+            <div class="pr-email">${u.email}${u.company ? ' · ' + u.company : ''}</div>
+          </div>
+          <div class="pr-date">${timeAgo(u.created_at)}</div>
+          <div class="pr-actions">
+            <button class="pr-btn pr-btn-approve" onclick="manageUser('${u.id}','approve')">Approve</button>
+            <button class="pr-btn pr-btn-reject" onclick="manageUser('${u.id}','reject')">Reject</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // Recent jobs
+    const jobsEl = document.getElementById('recent-jobs');
+    if (!jobs.length) {
+      jobsEl.innerHTML = '<div class="empty">No jobs yet. <a href="/post-job" style="color:var(--sea)">Post one →</a></div>';
+    } else {
+      jobsEl.innerHTML = jobs.slice(0, 5).map(j => {
+        const [bg, fg] = logoStyle(j.company);
+        const statusColor = j.status === 'active' ? 'var(--jade2)' : j.status === 'draft' ? 'var(--amber2)' : 'var(--ink3)';
+        return `
+          <div class="pr">
+            <div class="pr-av" style="background:${bg};color:${fg};border-radius:8px">${(j.company || '').slice(0, 2).toUpperCase()}</div>
+            <div class="pr-info">
+              <div class="pr-name">${j.title}</div>
+              <div class="pr-email">${j.company} · ${j.location}</div>
+            </div>
+            <div style="font-size:10px;color:${statusColor};font-weight:500;text-transform:uppercase;font-family:var(--mono)">${j.status}</div>
+          </div>`;
+      }).join('');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+})();
+
+async function manageUser(userId, action) {
+  try {
+    await apiPost('/users/manage', { user_id: userId, action });
+    const row = document.getElementById(`pr-${userId}`);
+    if (row) {
+      row.style.opacity = '0.5';
+      row.querySelector('.pr-actions').innerHTML = `<span style="font-size:10px;color:${action === 'approve' ? 'var(--jade2)' : 'var(--ruby2)'};font-weight:500">${action === 'approve' ? '✓ Approved' : '✕ Rejected'}</span>`;
+    }
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>

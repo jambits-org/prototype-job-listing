@@ -3,181 +3,360 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SeaSearch — Access</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>PlaceBoard — AI Recruitment Platform · Powered by Jambits.io</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:12px;--rsm:7px;}
+:root{
+  --bg:#FAF9F6;--bg2:#F3F1ED;--bg3:#EBE8E2;
+  --ink:#1A1916;--ink2:#3A3835;--ink3:#7A7670;
+  --border:#E0DDD6;--border2:#C8C4BC;
+  --green:#1A4D1E;--green2:#2E7D33;--green3:#4CAF52;--green-pale:#EAF4EB;--green-soft:#B8DFB9;
+  --blue:#0B4F8A;--blue2:#1A6DB5;--blue3:#3589D4;--blue-pale:#E8F2FB;
+  --amber:#7A3B0A;--amber2:#B85C1A;--amber3:#E07C3A;--amber-pale:#FDF0E8;
+  --red:#7A1A1A;--red-pale:#FBE8E8;
+  --font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;
+  --r:12px;--rsm:7px;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--ink);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.logo{font-family:var(--font-head);font-size:28px;font-weight:700;color:#fff;margin-bottom:6px;text-align:center}
-.logo span{color:#3589D4}
-.logo-sub{font-size:12px;color:#4CAF52;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:40px}
-.logo-dot{width:6px;height:6px;border-radius:50%;background:#4CAF52}
-.card{background:var(--ink2);border:1px solid #2E2D2A;border-radius:var(--r);padding:32px;width:100%;max-width:420px}
-.card-title{font-size:16px;font-weight:500;color:#fff;margin-bottom:6px;font-family:var(--font-head)}
-.card-sub{font-size:13px;color:var(--ink3);margin-bottom:24px}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.field input{width:100%;background:#1A1917;border:1px solid #3A3835;border-radius:var(--rsm);padding:10px 14px;font-size:14px;color:#fff;font-family:var(--mono);outline:none;transition:border-color .15s}
-.field input:focus{border-color:var(--sea3)}
-.field input::placeholder{color:#3A3835}
-.btn{width:100%;padding:11px;font-size:13px;font-weight:500;border-radius:var(--rsm);border:none;cursor:pointer;font-family:var(--font);transition:all .15s}
-.btn-primary{background:var(--sea);color:#fff}
-.btn-primary:hover{background:var(--sea2)}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.err{font-size:12px;color:#E24B4A;margin-top:8px;display:none}
-/* Role picker */
-.role-picker{display:none;margin-top:24px}
-.rp-title{font-size:13px;color:var(--ink3);margin-bottom:14px;text-align:center}
-.rp-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rp-opt{background:#1A1917;border:1.5px solid #3A3835;border-radius:var(--r);padding:20px 16px;cursor:pointer;text-align:center;transition:all .2s}
-.rp-opt:hover{border-color:var(--sea3);background:#1E2A38}
-.rp-opt.selected{border-color:var(--sea3);background:#0D2035}
-.rp-ico{font-size:28px;margin-bottom:8px}
-.rp-lbl{font-size:13px;font-weight:500;color:#fff;margin-bottom:3px}
-.rp-sub{font-size:11px;color:var(--ink3)}
-.rp-go{margin-top:14px;display:none}
-/* Switcher bar (shown when already logged in) */
-.switcher{position:fixed;top:16px;right:16px;background:var(--ink2);border:1px solid #3A3835;border-radius:var(--rsm);padding:6px 10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
-.sw-btn{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--font)}
-.sw-btn:hover{background:#2E2D2A;color:#fff}
-.sw-btn.active{background:var(--sea);color:#fff;border-color:var(--sea)}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;max-width:1200px;margin:0 auto}
+.nav-left{display:flex;align-items:center;gap:14px}
+.nav-logo{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}
+.nav-logo span{color:var(--green2)}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--green2)}
+.powered{font-size:10px;color:var(--ink3);font-family:var(--mono);border-left:1px solid var(--border);padding-left:12px}
+.powered a{color:var(--ink2);transition:color .15s}
+.powered a:hover{color:var(--green2)}
+.nav-links{display:flex;gap:20px;align-items:center}
+.nav-link{font-size:13px;color:var(--ink3);transition:color .15s}
+.nav-link:hover{color:var(--ink)}
+
+/* HERO */
+.hero{max-width:1200px;margin:0 auto;padding:56px 40px 32px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green2);background:var(--green-pale);border:1px solid var(--green-soft);border-radius:20px;padding:5px 14px;margin-bottom:22px;font-family:var(--mono)}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green2)}
+.hero h1{font-family:var(--font-head);font-size:44px;font-weight:700;line-height:1.12;letter-spacing:-.03em;margin-bottom:16px;max-width:660px;margin-left:auto;margin-right:auto;color:var(--ink)}
+.hero h1 span{color:var(--green2)}
+.hero-sub{font-size:15px;color:var(--ink3);line-height:1.7;max-width:520px;margin:0 auto}
+
+/* ENTRY CARDS */
+.entry{max-width:840px;margin:0 auto;padding:40px 40px 48px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ecard{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:28px 24px;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.ecard:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.ecard-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.ecard-ico{font-size:30px;margin-bottom:10px}
+.ecard-badge{display:inline-block;font-size:9px;font-weight:600;padding:3px 10px;border-radius:10px;font-family:var(--mono);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.ecard-title{font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.ecard-desc{font-size:12px;color:var(--ink3);line-height:1.65;margin-bottom:16px}
+.ecard-list{list-style:none;padding:0;margin:0 0 20px}
+.ecard-list li{font-size:11px;color:var(--ink2);padding:3px 0;display:flex;align-items:center;gap:7px}
+.ecard-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ecard-btn{display:inline-block;font-size:12px;padding:9px 20px;border-radius:var(--rsm);border:none;cursor:pointer;font-family:var(--font);font-weight:500;transition:all .15s;text-align:center}
+.ecard-btn-outline{display:inline-block;background:transparent;border:1px solid;cursor:pointer;font-family:var(--font);font-weight:500;font-size:12px;padding:9px 20px;border-radius:var(--rsm);transition:all .15s;text-align:center}
+
+.ecard-admin:hover{border-color:var(--amber2)}
+.ecard-admin .ecard-badge{background:var(--amber-pale);color:var(--amber2)}
+.ecard-admin .ecard-list li::before{content:"✓";color:var(--amber2);font-weight:700;font-size:11px}
+.ecard-admin .ecard-btn{background:var(--amber2);color:#fff}
+.ecard-admin .ecard-btn:hover{background:#C46A1E}
+.ecard-admin .ecard-btn-outline{border-color:var(--amber2);color:var(--amber2)}
+.ecard-admin .ecard-btn-outline:hover{background:var(--amber-pale)}
+
+.ecard-rec:hover{border-color:var(--green2)}
+.ecard-rec .ecard-badge{background:var(--green-pale);color:var(--green2)}
+.ecard-rec .ecard-list li::before{content:"✓";color:var(--green2);font-weight:700;font-size:11px}
+.ecard-rec .ecard-btn{background:var(--green2);color:#fff}
+.ecard-rec .ecard-btn:hover{background:#257A2A}
+.ecard-rec .ecard-btn-outline{border-color:var(--green2);color:var(--green2)}
+.ecard-rec .ecard-btn-outline:hover{background:var(--green-pale)}
+
+/* DIVIDER */
+.divider{max-width:1200px;margin:0 auto;padding:0 40px}
+.divider-line{height:1px;background:var(--border)}
+
+/* AI SECTION */
+.ai-section{max-width:1200px;margin:0 auto;padding:56px 40px}
+.ai-header{text-align:center;margin-bottom:40px}
+.ai-label{font-size:11px;font-weight:600;color:var(--green2);text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);margin-bottom:8px}
+.ai-heading{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:10px}
+.ai-sub{font-size:14px;color:var(--ink3);max-width:480px;margin:0 auto;line-height:1.6}
+
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ai-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:24px;transition:border-color .2s}
+.ai-card:hover{border-color:var(--border2)}
+.ai-card-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ai-card-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ai-card-title{font-size:14px;font-weight:600;color:var(--ink)}
+.ai-card-tag{font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:10px;background:var(--green-pale);color:var(--green2)}
+.ai-card-desc{font-size:12px;color:var(--ink3);line-height:1.7;margin-bottom:14px}
+.ai-card-demo{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);padding:14px;font-size:11px;color:var(--ink2);line-height:1.6}
+.ai-card-demo-label{font-size:9px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;font-family:var(--mono)}
+.ai-card-demo code{font-family:var(--mono);font-size:10px;background:var(--bg3);padding:1px 5px;border-radius:3px}
+
+/* HOW IT WORKS */
+.how{max-width:1200px;margin:0 auto;padding:56px 40px}
+.how-header{text-align:center;margin-bottom:36px}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;text-align:center;position:relative}
+.step-num{font-size:10px;font-weight:700;color:var(--green2);font-family:var(--mono);background:var(--green-pale);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.step-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.step-desc{font-size:11px;color:var(--ink3);line-height:1.6}
+.step-arrow{position:absolute;right:-12px;top:50%;color:var(--border2);font-size:16px}
+
+/* FOOTER */
+.footer{max-width:1200px;margin:0 auto;padding:32px 40px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-left{display:flex;align-items:center;gap:14px}
+.footer-product{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--ink3)}
+.footer-product span{color:var(--green2)}
+.footer-powered{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+.footer-powered a{color:var(--ink2)}
+.footer-powered a:hover{color:var(--green2)}
+.footer-links{display:flex;gap:18px;font-size:11px;color:var(--ink3)}
+.footer-links a:hover{color:var(--ink)}
+.footer-copy{font-size:10px;color:var(--border2);font-family:var(--mono)}
+
+@media(max-width:768px){
+  .hero h1{font-size:30px}
+  .entry{grid-template-columns:1fr;max-width:440px}
+  .ai-grid{grid-template-columns:1fr}
+  .how-steps{grid-template-columns:1fr 1fr}
+  .step-arrow{display:none}
+  .nav{padding:14px 20px;flex-wrap:wrap;gap:10px}
+  .hero,.ai-section,.how,.footer{padding-left:20px;padding-right:20px}
+  .entry,.divider{padding-left:20px;padding-right:20px}
+  .powered{display:none}
+}
 </style>
 </head>
 <body>
-<div class="logo">Sea<span>Search</span></div>
-<div class="logo-sub"><div class="logo-dot"></div>Executive Recruitment Platform</div>
 
-<div class="card">
-  <div class="card-title">Welcome to SeaSearch</div>
-  <div class="card-sub">Enter your access code to continue</div>
+<nav class="nav">
+  <div class="nav-left">
+    <a href="/" class="nav-logo"><div class="nav-dot"></div>Place<span>Board</span></a>
+    <div class="powered">powered by <a href="https://jambits.io" target="_blank">jambits.io</a></div>
+  </div>
+  <div class="nav-links">
+    <a href="#ai" class="nav-link">AI Features</a>
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="mailto:connect@jambits.io" class="nav-link">Contact</a>
+  </div>
+</nav>
 
-  <div id="code-section">
-    <div class="field">
-      <label>Access Code</label>
-      <input type="text" id="code-input" placeholder="Enter code…" autocomplete="off">
+<section class="hero">
+  <div class="hero-badge"><div class="hero-badge-dot"></div>AI-powered recruitment platform</div>
+  <h1>Paste a brief. <span>AI does the rest.</span></h1>
+  <p class="hero-sub">PlaceBoard turns rough job briefs into structured listings, parses CVs into candidate profiles, and scores every match — so your agency can place faster.</p>
+</section>
+
+<section class="entry">
+  <div class="ecard ecard-admin">
+    <div class="ecard-bar" style="background:var(--amber2)"></div>
+    <div class="ecard-ico">🏢</div>
+    <div class="ecard-badge">Agency Admin</div>
+    <div class="ecard-title">Run your agency</div>
+    <div class="ecard-desc">Create mandates from client briefs, control recruiter access, publish jobs, and track every placement.</div>
+    <ul class="ecard-list">
+      <li>Paste a brief → AI structures the full listing</li>
+      <li>Approve or reject recruiter applications</li>
+      <li>Publish, pause, and close mandates</li>
+      <li>Monitor pipeline across all recruiters</li>
+    </ul>
+    <div class="ecard-actions">
+      <a href="/admin-login" class="ecard-btn">Admin sign in →</a>
+      <a href="/admin-register" class="ecard-btn-outline">Register</a>
     </div>
-    <button class="btn btn-primary" id="verify-btn" onclick="verifyCode()">Continue →</button>
-    <div class="err" id="code-err">Invalid access code. Please try again.</div>
   </div>
 
-  <div class="role-picker" id="role-picker">
-    <div class="rp-title">How would you like to use SeaSearch today?</div>
-    <div class="rp-options">
-      <div class="rp-opt" id="opt-client" onclick="selectRole('client')">
-        <div class="rp-ico">🏢</div>
-        <div class="rp-lbl">I'm a Client</div>
-        <div class="rp-sub">Post jobs, review candidates</div>
-      </div>
-      <div class="rp-opt" id="opt-recruiter" onclick="selectRole('recruiter')">
-        <div class="rp-ico">🔍</div>
-        <div class="rp-lbl">I'm a Recruiter</div>
-        <div class="rp-sub">Find roles, manage pipeline</div>
-      </div>
-    </div>
-    <div class="rp-go" id="rp-go">
-      <button class="btn btn-primary" onclick="goToDashboard()">Enter as <span id="role-label">—</span> →</button>
+  <div class="ecard ecard-rec">
+    <div class="ecard-bar" style="background:var(--green2)"></div>
+    <div class="ecard-ico">🔍</div>
+    <div class="ecard-badge">Recruiter</div>
+    <div class="ecard-title">Source and place candidates</div>
+    <div class="ecard-desc">Pick mandates, upload CVs, let AI score the fit, and move candidates through the pipeline to placement.</div>
+    <ul class="ecard-list">
+      <li>Browse open mandates and pick roles</li>
+      <li>Paste a CV → AI builds the candidate profile</li>
+      <li>Run AI matching to rank candidates</li>
+      <li>Manage pipeline from sourced to hired</li>
+    </ul>
+    <div class="ecard-actions">
+      <a href="/register" class="ecard-btn">Register free →</a>
+      <a href="/login" class="ecard-btn-outline">Log in</a>
     </div>
   </div>
-</div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- AI CAPABILITIES -->
+<section class="ai-section" id="ai">
+  <div class="ai-header">
+    <div class="ai-label">AI capabilities</div>
+    <div class="ai-heading">Paste text in. Get structured data out.</div>
+    <div class="ai-sub">Every AI feature works the same way — you paste raw text, AI returns structured, actionable output. No forms to fill. No templates to follow.</div>
+  </div>
+
+  <div class="ai-grid">
+
+    <div class="ai-card">
+      <div class="ai-card-top">
+        <div class="ai-card-ico" style="background:var(--amber-pale);color:var(--amber2)">⚙</div>
+        <div>
+          <div class="ai-card-title">Job structuring</div>
+          <span class="ai-card-tag">Admin feature</span>
+        </div>
+      </div>
+      <div class="ai-card-desc">Paste a rough client brief in plain language. AI returns a fully structured job listing — title, company, salary range, requirements, screening questions, green/red flags, and recruiter reward calculation.</div>
+      <div class="ai-card-demo">
+        <div class="ai-card-demo-label">Input</div>
+        "We need a CHRO for our bank in Singapore, 20+ yrs HR, banking background, 380K-500K SGD"
+        <div class="ai-card-demo-label" style="margin-top:10px">Output</div>
+        → Structured listing with <code>title</code> <code>salary_min</code> <code>salary_max</code> <code>must_have[]</code> <code>green_flags[]</code> <code>red_flags[]</code> <code>screening_qa[]</code> <code>reward_pct</code> and 12 more fields
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-top">
+        <div class="ai-card-ico" style="background:var(--green-pale);color:var(--green2)">📄</div>
+        <div>
+          <div class="ai-card-title">CV parsing</div>
+          <span class="ai-card-tag">Recruiter feature</span>
+        </div>
+      </div>
+      <div class="ai-card-desc">Paste any CV or resume text. AI extracts the candidate's name, current role, company, location, years of experience, skills, industries, education, and writes a professional summary.</div>
+      <div class="ai-card-demo">
+        <div class="ai-card-demo-label">Input</div>
+        Raw CV text — any format, any length
+        <div class="ai-card-demo-label" style="margin-top:10px">Output</div>
+        → Structured profile with <code>name</code> <code>current_title</code> <code>skills[]</code> <code>industries[]</code> <code>years_experience</code> <code>education[]</code> <code>summary</code>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-top">
+        <div class="ai-card-ico" style="background:var(--blue-pale);color:var(--blue)">🎯</div>
+        <div>
+          <div class="ai-card-title">Candidate matching</div>
+          <span class="ai-card-tag">Recruiter feature</span>
+        </div>
+      </div>
+      <div class="ai-card-desc">AI scores every candidate in your pipeline against the job's requirements. Returns an overall match percentage, breakdown by category (experience, industry fit, scope, leadership), plus specific green and red flags.</div>
+      <div class="ai-card-demo">
+        <div class="ai-card-demo-label">What you get per candidate</div>
+        <code>overall_score: 87%</code><br>
+        <code>breakdown: {experience: 90, industry_fit: 85, scope: 88, leadership: 86}</code><br>
+        <code>green_flags: ["Direct CHRO experience", "Regional SEA coverage"]</code><br>
+        <code>red_flags: ["No insurance sector exposure"]</code>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-top">
+        <div class="ai-card-ico" style="background:#EEE9FB;color:#4B3AA8">✉</div>
+        <div>
+          <div class="ai-card-title">Outreach drafting</div>
+          <span class="ai-card-tag">Recruiter feature</span>
+        </div>
+      </div>
+      <div class="ai-card-desc">AI writes a personalized outreach message for a specific candidate and role. References their actual background, highlights why the role is relevant to them, and ends with a soft call to action. Ready to send.</div>
+      <div class="ai-card-demo">
+        <div class="ai-card-demo-label">How it works</div>
+        Select a candidate + job → click "Draft outreach" → AI generates a 150-200 word personalized message referencing their specific experience and the role's selling points
+      </div>
+    </div>
+
+    <div class="ai-card" style="grid-column:1/-1">
+      <div class="ai-card-top">
+        <div class="ai-card-ico" style="background:var(--bg2);color:var(--ink2)">◈</div>
+        <div>
+          <div class="ai-card-title">Pipeline management</div>
+          <span class="ai-card-tag" style="background:var(--bg2);color:var(--ink3)">Both roles</span>
+        </div>
+      </div>
+      <div class="ai-card-desc">Every role gets its own pipeline. Recruiters add candidates and move them through five stages. Admins see pipeline progress across all recruiters. Visual Kanban board, candidate table, and stage controls — all in one workspace per role.</div>
+      <div class="ai-card-demo" style="display:flex;gap:24px;flex-wrap:wrap">
+        <div>
+          <div class="ai-card-demo-label">Pipeline stages</div>
+          <code>Sourced</code> → <code>Screened</code> → <code>Interviewed</code> → <code>Offered</code> → <code>Hired</code>
+        </div>
+        <div>
+          <div class="ai-card-demo-label">Per candidate</div>
+          Stage tracking · AI match score · Green/red flags · Outreach drafts · Interview questions
+        </div>
+        <div>
+          <div class="ai-card-demo-label">Views</div>
+          Kanban board · Candidate table · AI matching panel · Role overview
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-header">
+    <div class="ai-label">How it works</div>
+    <div class="ai-heading">From brief to placement in four steps</div>
+  </div>
+  <div class="how-steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Admin posts a job</div>
+      <div class="step-desc">Paste a client brief. AI structures it into a full listing. Publish it to the mandate board.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Recruiter picks a role</div>
+      <div class="step-desc">Browse the board. Pick mandates to work. Each role gets its own workspace and pipeline.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">AI matches candidates</div>
+      <div class="step-desc">Upload CVs. AI parses profiles and scores them against the job. Ranked results with flags.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Pipeline to placement</div>
+      <div class="step-desc">Move candidates through stages. Draft outreach. Track progress from sourced to hired.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-left">
+    <div class="footer-product">Place<span>Board</span></div>
+    <div class="footer-powered">powered by <a href="https://jambits.io" target="_blank">jambits.io</a></div>
+  </div>
+  <div class="footer-links">
+    <a href="mailto:connect@jambits.io">connect@jambits.io</a>
+    <a href="https://jambits.io" target="_blank">jambits.io</a>
+    <a href="#ai">AI Features</a>
+  </div>
+  <div class="footer-copy">© 2026 Jambits. All rights reserved.</div>
+</footer>
 
 <script src="/static/app.js"></script>
 <script>
-let selectedRole = null;
-
-// Check if already logged in
-const stored = localStorage.getItem('ss_session');
-if (stored) {
-  const s = JSON.parse(stored);
-  // Show switcher
-  const sw = document.createElement('div');
-  sw.className = 'switcher';
-  sw.innerHTML = `
-    Logged in as <strong style="color:#fff">${s.name}</strong>
-    <button class="sw-btn ${s.role==='client'?'active':''}" onclick="switchRole('client')">Client</button>
-    <button class="sw-btn ${s.role==='recruiter'?'active':''}" onclick="switchRole('recruiter')">Recruiter</button>
-    <button class="sw-btn" onclick="logout()">Logout</button>
-  `;
-  document.body.appendChild(sw);
-  // Auto-redirect
-  redirectByRole(s.role);
-}
-
-async function verifyCode() {
-  const code = document.getElementById('code-input').value.trim();
-  if (!code) return;
-  const btn = document.getElementById('verify-btn');
-  btn.disabled = true;
-  btn.textContent = 'Verifying…';
-  try {
-    const res = await fetch(`${API}/api/verify-code?code=${encodeURIComponent(code)}`);
-    const data = await res.json();
-    if (data.valid) {
-      document.getElementById('code-section').style.display = 'none';
-      document.getElementById('role-picker').style.display = 'block';
-    } else {
-      document.getElementById('code-err').style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Continue →';
-    }
-  } catch(e) {
-    document.getElementById('code-err').textContent = 'Cannot connect to server. Is the backend running?';
-    document.getElementById('code-err').style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'Continue →';
-  }
-}
-
-function selectRole(role) {
-  selectedRole = role;
-  document.getElementById('opt-client').classList.toggle('selected', role === 'client');
-  document.getElementById('opt-recruiter').classList.toggle('selected', role === 'recruiter');
-  document.getElementById('role-label').textContent = role === 'client' ? 'Client' : 'Recruiter';
-  document.getElementById('rp-go').style.display = 'block';
-}
-
-async function goToDashboard() {
-  if (!selectedRole) return;
-  // Fetch the first user of that role from the API
-  try {
-    const res = await fetch(`${API}/users/by-role/${selectedRole}`);
-    const users = await res.json();
-    if (!users.length) {
-      alert('No users found. Please run the seed script first: python seed.py');
+(async () => {
+  const user = await fetchMe();
+  if (user) {
+    if (user.status === 'pending_approval') {
+      window.location.href = user.role === 'admin' ? '/admin-pending' : '/pending';
       return;
     }
-    const user = users[0];
-    localStorage.setItem('ss_session', JSON.stringify({
-      id: user.id, name: user.name, role: user.role,
-      company: user.company, avatar_initials: user.avatar_initials
-    }));
-    redirectByRole(selectedRole);
-  } catch(e) {
-    alert('Cannot connect to server. Is the backend running on port 8000?');
+    if (user.role === 'admin') { window.location.href = '/admin-dashboard'; return; }
+    window.location.href = '/dashboard';
   }
-}
-
-function redirectByRole(role) {
-  if (role === 'client') {
-    window.location.href = '/post-job.html';
-  } else {
-    window.location.href = '/dashboard.html';
-  }
-}
-
-function switchRole(role) {
-  selectedRole = role;
-  goToDashboard();
-}
-
-function logout() {
-  localStorage.removeItem('ss_session');
-  window.location.reload();
-}
-
-document.getElementById('code-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') verifyCode();
-});
+})();
 </script>
 </body>
 </html>

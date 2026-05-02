@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlaceBoard — Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--jade2:#2E7D33;--amber2:#B85C1A;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:12px;--rsm:7px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ink);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.logo{font-family:var(--font-head);font-size:28px;font-weight:700;color:#fff;margin-bottom:6px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.logo span{color:var(--sea3)}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--jade2)}
+.admin-badge{font-size:10px;background:var(--amber2);color:#fff;padding:3px 10px;border-radius:10px;font-family:var(--mono);margin-left:4px}
+.logo-sub{font-size:12px;color:var(--amber2);display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:40px}
+.card{background:var(--ink2);border:1px solid #2E2D2A;border-radius:var(--r);padding:32px;width:100%;max-width:420px}
+.card-title{font-size:16px;font-weight:500;color:#fff;margin-bottom:6px;font-family:var(--font-head)}
+.card-sub{font-size:13px;color:var(--ink3);margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input{width:100%;background:#1A1917;border:1px solid #3A3835;border-radius:var(--rsm);padding:10px 14px;font-size:14px;color:#fff;font-family:var(--mono);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--amber2)}
+.field input::placeholder{color:#3A3835}
+.btn{width:100%;padding:11px;font-size:13px;font-weight:500;border-radius:var(--rsm);border:none;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-primary{background:var(--amber2);color:#fff}
+.btn-primary:hover{background:#D06A20}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.err{font-size:12px;color:#E24B4A;margin-top:8px;display:none}
+.link-row{text-align:center;margin-top:16px;font-size:12px;color:var(--ink3)}
+.link-row a{color:var(--sea3);text-decoration:none}
+.link-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="logo"><div class="logo-dot"></div>Place<span>Board</span><span class="admin-badge">ADMIN</span></div>
+<div class="logo-sub">Powered by jambits.io</div>
+
+<div class="card">
+  <div class="card-title">Admin login</div>
+  <div class="card-sub">Sign in to the agency admin panel</div>
+
+  <form id="login-form" onsubmit="doLogin(event)">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="admin@jambits.io" required autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-primary" id="login-btn">Sign in →</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div class="link-row">
+    New agency admin? <a href="/admin-register">Create admin account →</a>
+  </div>
+  <div class="link-row" style="margin-top:8px">
+    Are you a recruiter? <a href="/login">Recruiter login →</a>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+// If already logged in as admin, redirect
+(async () => {
+  const user = await fetchMe();
+  if (user) {
+    if (user.role === 'admin' && user.status === 'pending_approval') { window.location.href = '/admin-pending'; return; }
+    if (user.role === 'admin') { window.location.href = '/admin-dashboard'; return; }
+    if (user.role === 'recruiter') { window.location.href = '/dashboard'; return; }
+  }
+})();
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  try {
+    const res = await fetch(`${API}/auth/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      }),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.detail || 'Login failed');
+    }
+    window.location.href = '/admin-dashboard';
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign in →';
+  }
+}
+</script>
+</body>
+</html>

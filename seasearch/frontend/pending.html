@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlaceBoard — Pending Approval</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--sea:#0B4F8A;--sea3:#3589D4;--jade2:#2E7D33;--amber2:#B85C1A;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:12px;--rsm:7px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ink);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.logo{font-family:var(--font-head);font-size:28px;font-weight:700;color:#fff;margin-bottom:6px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.logo span{color:var(--sea3)}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--jade2)}
+.card{background:var(--ink2);border:1px solid #2E2D2A;border-radius:var(--r);padding:40px;width:100%;max-width:460px;text-align:center;margin-top:40px}
+.card-ico{font-size:48px;margin-bottom:16px}
+.card-title{font-family:var(--font-head);font-size:18px;font-weight:600;margin-bottom:8px}
+.card-desc{font-size:13px;color:var(--ink3);line-height:1.7;margin-bottom:24px}
+.status-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--amber2);background:rgba(184,92,26,.15);border:1px solid rgba(184,92,26,.3);border-radius:20px;padding:5px 14px;font-family:var(--mono);margin-bottom:20px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--amber2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.contact{font-size:12px;color:var(--ink3);margin-top:16px}
+.contact a{color:var(--sea3);text-decoration:none}
+.contact a:hover{text-decoration:underline}
+.btn-logout{margin-top:20px;font-size:12px;padding:8px 20px;border-radius:var(--rsm);border:1px solid #3A3835;background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--font)}
+.btn-logout:hover{color:#fff;background:var(--ink2)}
+.btn-check{margin-top:12px;font-size:12px;padding:8px 20px;border-radius:var(--rsm);border:1px solid var(--sea3);background:transparent;color:var(--sea3);cursor:pointer;font-family:var(--font)}
+.btn-check:hover{background:var(--sea);color:#fff}
+</style>
+</head>
+<body>
+<div class="logo"><div class="logo-dot"></div>Place<span>Board</span></div>
+
+<div class="card">
+  <div class="card-ico">⏳</div>
+  <div class="card-title">Account pending approval</div>
+  <div class="status-badge"><div class="status-dot"></div>Awaiting admin review</div>
+  <div class="card-desc">
+    Your registration has been received. An agency admin will review your account shortly.
+    You'll get full access to the platform once approved.
+  </div>
+  <button class="btn-check" onclick="checkStatus()">Check status →</button>
+  <div class="contact">Questions? Reach out at <a href="mailto:connect@jambits.io">connect@jambits.io</a></div>
+  <button class="btn-logout" onclick="doLogout()">Log out</button>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+async function checkStatus() {
+  const user = await fetchMe();
+  if (!user) { window.location.href = '/login'; return; }
+  if (user.status === 'active') {
+    if (user.role === 'admin') { window.location.href = '/admin-dashboard'; return; }
+    window.location.href = '/dashboard';
+  } else if (user.status === 'rejected') {
+    alert('Your account has been rejected. Contact connect@jambits.io for more information.');
+    window.location.href = '/login';
+  } else {
+    alert('Still pending. Hang tight!');
+  }
+}
+
+async function doLogout() {
+  await logout();
+}
+</script>
+</body>
+</html>

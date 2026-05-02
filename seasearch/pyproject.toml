@@ -1,7 +1,7 @@
 [project]
 name = "seasearch"
-version = "0.1.0"
-description = "SeaSearch AI-driven recruitment platform"
+version = "0.2.0"
+description = "Jambits.io — AI-powered recruitment platform for agencies"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.111.0",
@@ -13,6 +13,8 @@ dependencies = [
     "httpx>=0.27.0",
     "pydantic>=2.7.1",
     "pydantic-settings>=2.3.0",
+    "bcrypt>=4.1.0",
+    "slowapi>=0.1.9",
 ]
 
 [dependency-groups]

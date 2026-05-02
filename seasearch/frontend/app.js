@@ -1,83 +1,88 @@
-// SeaSearch shared app utilities
-// Auto-detect API base: use current origin in production, localhost in dev
-const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-  ? 'http://localhost:8000'
-  : location.origin;
+// PlaceBoard shared app utilities
+// API base: always use current origin since backend serves the frontend
+const API = location.origin;
 
-function getSession() {
-  const s = localStorage.getItem('ss_session');
-  if (!s) { window.location.href = '/'; return null; }
-  return JSON.parse(s);
+// ── Prototype ribbon (injected on every page) ────────────────────────────────
+(function() {
+  const ribbon = document.createElement('div');
+  ribbon.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#B85C1A;color:#fff;text-align:center;padding:7px 12px;font-family:"DM Sans","DM Mono",monospace,sans-serif;font-size:11px;letter-spacing:.03em;line-height:1.4';
+  ribbon.innerHTML = '⚡ <strong>PROTOTYPE</strong> — This product is in validation phase. Your feedback matters! Built by <a href="https://jambits.io" target="_blank" style="color:#fff;text-decoration:underline">jambits.io</a> — we validate ideas in days, not weeks. <a href="https://jambits.io" target="_blank" style="color:#fff;text-decoration:underline;font-weight:600">jambits.io</a> · <a href="mailto:connect@jambits.io" style="color:#fff;text-decoration:underline;font-weight:600">connect@jambits.io</a>';
+  document.body.prepend(ribbon);
+  document.body.style.paddingTop = (ribbon.offsetHeight) + 'px';
+})();
+
+// ── Session (cookie-based, server-validated) ──────────────────────────────────
+
+let _currentUser = null;
+
+async function fetchMe() {
+  try {
+    const res = await fetch(`${API}/auth/me`, { credentials: 'include' });
+    if (!res.ok) return null;
+    _currentUser = await res.json();
+    return _currentUser;
+  } catch { return null; }
 }
 
-function requireRole(role) {
-  const s = getSession();
-  if (!s) return null;
-  if (s.role !== role) {
-    window.location.href = s.role === 'client' ? '/post-job.html' : '/dashboard.html';
+function getUser() { return _currentUser; }
+
+async function requireAuth(allowedRoles, redirectTo) {
+  const user = await fetchMe();
+  if (!user) { window.location.href = redirectTo || '/login'; return null; }
+  if (user.status === 'pending_approval') {
+    window.location.href = user.role === 'admin' ? '/admin-pending' : '/pending';
     return null;
   }
-  return s;
+  if (user.status === 'rejected' || user.status === 'deactivated') {
+    window.location.href = user.role === 'admin' ? '/admin-login' : '/login';
+    return null;
+  }
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    if (user.role === 'admin') { window.location.href = '/admin-dashboard'; }
+    else { window.location.href = '/dashboard'; }
+    return null;
+  }
+  return user;
 }
 
-function logout() {
-  localStorage.removeItem('ss_session');
+async function logout() {
+  try { await fetch(`${API}/auth/logout`, { method: 'POST', credentials: 'include' }); } catch {}
   window.location.href = '/';
 }
 
-function switchRole() {
-  const s = getSession();
-  if (!s) return;
-  const newRole = s.role === 'client' ? 'recruiter' : 'client';
-  fetch(`${API}/users/by-role/${newRole}`)
-    .then(r => r.json())
-    .then(users => {
-      if (!users.length) { alert('No user found for that role.'); return; }
-      const u = users[0];
-      localStorage.setItem('ss_session', JSON.stringify({
-        id: u.id, name: u.name, role: u.role,
-        company: u.company, avatar_initials: u.avatar_initials
-      }));
-      // Use replace so back-button doesn't loop, and force a full reload so
-      // the new page reads the updated session from scratch
-      const dest = newRole === 'client' ? '/post-job.html' : '/dashboard.html';
-      window.location.replace(dest);
-    })
-    .catch(() => alert('Could not switch role. Is the server running?'));
+// ── API helpers ───────────────────────────────────────────────────────────────
+
+async function apiGet(path) {
+  const res = await fetch(`${API}${path}`, { credentials: 'include' });
+  if (res.status === 401) { window.location.href = '/login'; return null; }
+  if (!res.ok) throw new Error((await res.json()).detail || 'API error');
+  return res.json();
 }
 
-// Inject role switcher bar into any page
-function injectSwitcher(activeNav) {
-  const s = getSession();
-  if (!s) return;
-  // Update avatar initials
-  document.querySelectorAll('.tb-av, .nav-av, .sp-av').forEach(el => {
-    el.textContent = s.avatar_initials || s.name.slice(0,2).toUpperCase();
+async function apiPost(path, body) {
+  const res = await fetch(`${API}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(body),
   });
-  document.querySelectorAll('.sp-name').forEach(el => el.textContent = s.name);
-  document.querySelectorAll('.tb-greet b').forEach(el => el.textContent = s.name.split(' ')[0]);
-
-  // Role switcher pill
-  const pill = document.createElement('div');
-  pill.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;background:#1A1917;border:1px solid #3A3835;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:#D4D0C8;font-family:"DM Sans",sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.4)';
-  pill.innerHTML = `
-    <span style="color:#888">Role:</span>
-    <strong style="color:#fff">${s.role === 'client' ? '🏢 Client' : '🔍 Recruiter'}</strong>
-    <button onclick="switchRole()" style="font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#D4D0C8;cursor:pointer;font-family:inherit">Switch →</button>
-    <button onclick="logout()" style="font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:inherit">Logout</button>
-  `;
-  document.body.appendChild(pill);
+  if (res.status === 401) { window.location.href = '/login'; return null; }
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || 'API error');
+  }
+  return res.json();
 }
 
-// Format currency
+// ── Formatting ────────────────────────────────────────────────────────────────
+
 function fmtCurrency(val, currency = 'SGD') {
   if (!val) return '—';
   const n = parseInt(val);
-  if (n >= 1000) return `${currency} ${(n/1000).toFixed(0)}K`;
+  if (n >= 1000) return `${currency} ${(n / 1000).toFixed(0)}K`;
   return `${currency} ${n}`;
 }
 
-// Time ago
 function timeAgo(isoStr) {
   if (!isoStr) return '—';
   const diff = Date.now() - new Date(isoStr).getTime();
@@ -88,10 +93,9 @@ function timeAgo(isoStr) {
   const days = Math.floor(hrs / 24);
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
-  return `${Math.floor(days/7)}w ago`;
+  return `${Math.floor(days / 7)}w ago`;
 }
 
-// Stage colors
 const STAGE_COLORS = {
   sourced: '#888780',
   screened: '#B85C1A',
@@ -108,19 +112,29 @@ const STAGE_LABELS = {
   hired: 'Hired',
 };
 
-// Score color
 function scoreColor(score) {
   if (score >= 80) return '#1A4D1E';
   if (score >= 60) return '#7A3B0A';
   return '#7A1A1A';
 }
 
-// Company logo initials + color
 function logoStyle(company) {
   const colors = [
-    ['#E8F2FB','#0B4F8A'], ['#EAF4EB','#1A4D1E'], ['#EEE9FB','#2D1F6E'],
-    ['#FDF0E8','#7A3B0A'], ['#FBE8E8','#7A1A1A'], ['#FDF8E1','#6B4F00'],
+    ['#E8F2FB', '#0B4F8A'], ['#EAF4EB', '#1A4D1E'], ['#EEE9FB', '#2D1F6E'],
+    ['#FDF0E8', '#7A3B0A'], ['#FBE8E8', '#7A1A1A'], ['#FDF8E1', '#6B4F00'],
   ];
   const idx = (company || '').charCodeAt(0) % colors.length;
   return colors[idx];
+}
+
+// ── Nav injection ─────────────────────────────────────────────────────────────
+
+function injectNav(user, activePage) {
+  if (!user) return;
+  // Update avatar initials wherever present
+  document.querySelectorAll('.tb-av, .nav-av, .sp-av').forEach(el => {
+    el.textContent = user.avatar_initials || user.name.slice(0, 2).toUpperCase();
+  });
+  document.querySelectorAll('.sp-name').forEach(el => el.textContent = user.name);
+  document.querySelectorAll('.tb-greet b').forEach(el => el.textContent = user.name.split(' ')[0]);
 }

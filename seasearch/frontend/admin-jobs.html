@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlaceBoard — Manage Jobs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:10px;--rsm:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
+.nav{height:52px;background:var(--ink);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--ink2)}
+.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.nav-logo span{color:#3589D4}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:#4CAF52}
+.admin-badge{font-size:9px;background:var(--amber2);color:#fff;padding:2px 8px;border-radius:10px;font-family:var(--mono);margin-left:6px}
+.nav-link{font-size:12px;padding:5px 10px;border-radius:6px;color:#D4D0C8;cursor:pointer}
+.nav-link:hover,.nav-link.on{background:var(--amber2);color:#fff}
+.nav-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nav-av{width:30px;height:30px;border-radius:50%;background:var(--amber2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.nav-logout{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:var(--font)}
+.nav-logout:hover{color:#fff}
+.page{max-width:1000px;margin:0 auto;padding:24px}
+.page-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{padding:6px 14px;font-size:12px;border:1px solid var(--wire);border-radius:20px;cursor:pointer;background:#fff;color:var(--ink3)}
+.tab.on{background:var(--amber-pale);color:var(--amber);border-color:var(--amber2)}
+.tab:hover{border-color:var(--wire2)}
+.jcard{background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.jc-logo{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;border:1px solid var(--wire)}
+.jc-info{flex:1}
+.jc-title{font-size:13px;font-weight:500;color:var(--ink)}
+.jc-meta{font-size:11px;color:var(--ink3)}
+.jc-date{font-size:10px;color:var(--ink3);font-family:var(--mono);margin-top:2px}
+.jc-status{font-size:10px;font-weight:500;padding:3px 10px;border-radius:10px;font-family:var(--mono);flex-shrink:0}
+.js-active{background:var(--jade-pale);color:var(--jade)}
+.js-draft{background:var(--amber-pale);color:var(--amber)}
+.js-closed{background:var(--mist2);color:var(--ink3)}
+.jc-actions{display:flex;gap:5px;flex-shrink:0}
+.jc-btn{font-size:10px;padding:4px 10px;border-radius:4px;border:1px solid var(--wire2);cursor:pointer;font-family:var(--font);background:transparent;color:var(--ink3)}
+.jc-btn:hover{background:var(--mist2)}
+.jc-btn-pub{border-color:var(--jade2);color:var(--jade2)}
+.jc-btn-pub:hover{background:var(--jade-pale)}
+.jc-btn-close{border-color:var(--ruby);color:var(--ruby)}
+.jc-btn-close:hover{background:var(--ruby-pale)}
+.empty{text-align:center;padding:32px;color:var(--ink3);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-logo" href="/admin-dashboard"><div class="nav-dot"></div>Place<span>Board</span><span class="admin-badge">ADMIN</span></a>
+  <a class="nav-link" href="/admin-dashboard">Dashboard</a>
+  <a class="nav-link" href="/admin-recruiters">Recruiters</a>
+  <a class="nav-link on" href="/admin-jobs">Jobs</a>
+  <a class="nav-link" href="/post-job">Post job</a>
+  <div class="nav-right">
+    <div class="nav-av" id="nav-av">—</div>
+    <button class="nav-logout" onclick="logout()">Log out</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-title">Manage Jobs</div>
+  <div class="page-sub">Publish, close, or manage all job listings</div>
+
+  <div class="tabs">
+    <div class="tab on" onclick="filterStatus('all',this)">All</div>
+    <div class="tab" onclick="filterStatus('active',this)">Active</div>
+    <div class="tab" onclick="filterStatus('draft',this)">Draft</div>
+    <div class="tab" onclick="filterStatus('closed',this)">Closed</div>
+  </div>
+
+  <div id="job-list"><div class="empty">Loading…</div></div>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+let allJobs = [];
+let activeFilter = 'all';
+
+(async () => {
+  const user = await requireAuth(['admin'], '/admin-login');
+  if (!user) return;
+  document.getElementById('nav-av').textContent = user.avatar_initials;
+  await loadJobs();
+})();
+
+async function loadJobs() {
+  try {
+    allJobs = await apiGet('/jobs/admin/all');
+    renderJobs();
+  } catch (e) {
+    document.getElementById('job-list').innerHTML = '<div class="empty">Could not load jobs.</div>';
+  }
+}
+
+function filterStatus(status, el) {
+  activeFilter = status;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  renderJobs();
+}
+
+function renderJobs() {
+  let jobs = activeFilter === 'all' ? allJobs : allJobs.filter(j => j.status === activeFilter);
+  const el = document.getElementById('job-list');
+  if (!jobs.length) {
+    el.innerHTML = '<div class="empty">No jobs found. <a href="/post-job" style="color:var(--sea)">Post one →</a></div>';
+    return;
+  }
+  el.innerHTML = jobs.map(j => {
+    const [bg, fg] = logoStyle(j.company);
+    const initials = (j.company || '').slice(0, 2).toUpperCase();
+    const statusClass = { active: 'js-active', draft: 'js-draft', closed: 'js-closed' }[j.status] || '';
+    let actions = '';
+    if (j.status === 'draft') {
+      actions = `<button class="jc-btn jc-btn-pub" onclick="changeStatus('${j.id}','active')">Publish</button>`;
+    } else if (j.status === 'active') {
+      actions = `<button class="jc-btn jc-btn-close" onclick="changeStatus('${j.id}','closed')">Close</button>`;
+    } else {
+      actions = `<button class="jc-btn jc-btn-pub" onclick="changeStatus('${j.id}','active')">Reopen</button>`;
+    }
+    return `
+      <div class="jcard">
+        <div class="jc-logo" style="background:${bg};color:${fg};border-color:${fg}33">${initials}</div>
+        <div class="jc-info">
+          <div class="jc-title">${j.title}</div>
+          <div class="jc-meta">${j.company} · ${j.location} · ${j.seniority}</div>
+          <div class="jc-date">${timeAgo(j.created_at)}</div>
+        </div>
+        <div class="jc-status ${statusClass}">${j.status}</div>
+        <div class="jc-actions">${actions}</div>
+      </div>`;
+  }).join('');
+}
+
+async function changeStatus(jobId, status) {
+  try {
+    await apiPost('/jobs/publish', { job_id: jobId, status });
+    const j = allJobs.find(x => x.id === jobId);
+    if (j) j.status = status;
+    renderJobs();
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>

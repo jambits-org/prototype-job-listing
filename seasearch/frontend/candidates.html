@@ -3,23 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SeaSearch — Candidates</title>
+<title>PlaceBoard — Candidates</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--amber:#7A3B0A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--font:"DM Sans",sans-serif;--font-head:"Syne",sans-serif;--mono:"DM Mono",monospace;--r:10px;--rsm:6px;}
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--amber:#7A3B0A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--font:"DM Sans",sans-serif;--font-head:"Syne",sans-serif;--mono:"DM Mono",monospace;--r:10px;--rsm:6px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
 .nav{height:52px;background:var(--ink);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--ink2)}
-.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px}
 .nav-logo span{color:#3589D4}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:#4CAF52}
 .nav-link{font-size:12px;padding:5px 10px;border-radius:6px;color:#D4D0C8;cursor:pointer}
 .nav-link:hover,.nav-link.on{background:var(--sea);color:#fff}
 .nav-right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .nav-av{width:30px;height:30px;border-radius:50%;background:var(--sea);color:#E8F2FB;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.nav-logout{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:var(--font)}
+.nav-logout:hover{color:#fff}
 .page{max-width:1100px;margin:0 auto;padding:24px}
-.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
 .page-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
-.page-sub{font-size:13px;color:var(--ink3);margin-top:3px}
+.page-sub{font-size:13px;color:var(--ink3);margin-top:3px;margin-bottom:20px}
 .two-col{display:grid;grid-template-columns:1fr 380px;gap:20px}
 @media(max-width:800px){.two-col{grid-template-columns:1fr}}
 .icard{background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:20px}
@@ -46,48 +49,36 @@ textarea::placeholder{color:var(--wire2)}
 </head>
 <body>
 <nav class="nav">
-  <div class="nav-logo" onclick="window.location.href='/dashboard.html'">Sea<span>Search</span></div>
-  <div class="nav-link" onclick="window.location.href='/dashboard.html'">Dashboard</div>
-  <div class="nav-link" onclick="window.location.href='/job-listings.html'">Job listings</div>
-  <div class="nav-link" onclick="window.location.href='/job-listings.html'">My roles</div>
-  <div class="nav-link on">Candidates</div>
-  <div class="nav-right"><div class="nav-av" id="nav-av">AY</div></div>
+  <a class="nav-logo" href="/dashboard"><div class="nav-dot"></div>Place<span>Board</span></a>
+  <a class="nav-link" href="/dashboard">Dashboard</a>
+  <a class="nav-link" href="/job-listings">Job listings</a>
+  <a class="nav-link" href="/job-listings?filter=picked">My roles</a>
+  <a class="nav-link on">Candidates</a>
+  <div class="nav-right">
+    <div class="nav-av" id="nav-av">—</div>
+    <button class="nav-logout" onclick="logout()">Log out</button>
+  </div>
 </nav>
 
 <div class="page">
-  <div class="page-head">
-    <div>
-      <div class="page-title">Candidates</div>
-      <div class="page-sub" id="page-sub">Add candidates by pasting their CV — AI parses it automatically</div>
-    </div>
-  </div>
+  <div class="page-title">Candidates</div>
+  <div class="page-sub">Add candidates by pasting their CV — AI parses it automatically</div>
 
   <div class="two-col">
-    <!-- CV Input -->
     <div>
       <div class="icard" style="margin-bottom:20px">
         <div class="icard-title">⚡ Add candidate via CV</div>
         <div class="icard-sub">Paste any CV text below. AI will extract name, role, experience, skills, and create a candidate profile.</div>
-        <textarea id="cv-input" placeholder="Paste CV text here…
-
-Example:
-Sarah Wong
-CHRO, OCBC Bank | Singapore
-22 years experience in HR leadership across financial services.
-Led HR transformation for 30,000 employees across 12 markets.
-Skills: HR Strategy, Talent Management, HRIS..."></textarea>
+        <textarea id="cv-input" placeholder="Paste CV text here…"></textarea>
         <button class="ai-btn" id="parse-btn" onclick="parseCV()">
           <div class="spinner" id="cv-spinner"></div>
           <span id="parse-btn-txt">⚙ Parse CV with AI →</span>
         </button>
       </div>
-
-      <!-- Candidate list -->
       <div class="section-title">All candidates <span id="cand-count" style="font-size:11px;color:var(--ink3);font-weight:400"></span></div>
       <div id="cand-list"><div class="empty">Loading candidates…</div></div>
     </div>
 
-    <!-- Preview -->
     <div>
       <div class="icard" id="preview-card" style="display:none">
         <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:12px">✓ Candidate parsed</div>
@@ -105,9 +96,14 @@ Skills: HR Strategy, Talent Management, HRIS..."></textarea>
 
 <script src="/static/app.js"></script>
 <script>
-const session = getSession();
-if (session) document.getElementById('nav-av').textContent = session.avatar_initials || 'AY';
-injectSwitcher();
+let currentUser = null;
+
+(async () => {
+  currentUser = await requireAuth(['recruiter', 'admin'], '/login');
+  if (!currentUser) return;
+  document.getElementById('nav-av').textContent = currentUser.avatar_initials;
+  loadCandidates();
+})();
 
 async function parseCV() {
   const cv = document.getElementById('cv-input').value.trim();
@@ -119,16 +115,11 @@ async function parseCV() {
   spinner.style.display = 'block';
   btnTxt.textContent = 'AI is parsing…';
   try {
-    const res = await fetch(`${API}/candidates/parse`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({cv_text: cv})
-    });
-    if (!res.ok) throw new Error((await res.json()).detail);
-    const c = await res.json();
+    const c = await apiPost('/candidates/parse', { cv_text: cv });
     renderPreview(c);
     loadCandidates();
     document.getElementById('cv-input').value = '';
-  } catch(e) {
+  } catch (e) {
     alert('Error: ' + e.message);
   } finally {
     btn.disabled = false;
@@ -140,8 +131,8 @@ async function parseCV() {
 function renderPreview(c) {
   document.getElementById('preview-placeholder').style.display = 'none';
   document.getElementById('preview-card').style.display = 'block';
-  const skills = (c.skills||[]).map(s=>`<span class="chip">${s}</span>`).join('');
-  const edu = (c.education||[]).map(e=>`<div style="font-size:11px;color:var(--ink3)">${e}</div>`).join('');
+  const skills = (c.skills || []).map(s => `<span class="chip">${s}</span>`).join('');
+  const edu = (c.education || []).map(e => `<div style="font-size:11px;color:var(--ink3)">${e}</div>`).join('');
   document.getElementById('preview-content').innerHTML = `
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
       <div style="width:44px;height:44px;border-radius:50%;background:${c.avatar_color};color:${c.avatar_text_color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">${c.avatar_initials}</div>
@@ -151,43 +142,38 @@ function renderPreview(c) {
       </div>
     </div>
     <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">📍 ${c.location} · ${c.years_experience} yrs exp</div>
-    <div style="font-size:11px;color:var(--ink3);line-height:1.6;margin-bottom:10px">${c.summary||''}</div>
+    <div style="font-size:11px;color:var(--ink3);line-height:1.6;margin-bottom:10px">${c.summary || ''}</div>
     <div style="font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px">Skills</div>
     <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${skills}</div>
-    ${edu ? `<div style="font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Education</div>${edu}` : ''}
-  `;
+    ${edu ? `<div style="font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Education</div>${edu}` : ''}`;
 }
 
 async function loadCandidates() {
   try {
-    const res = await fetch(`${API}/candidates/`);
-    const candidates = await res.json();
+    const candidates = await apiGet('/candidates/');
     document.getElementById('cand-count').textContent = `(${candidates.length})`;
     if (!candidates.length) {
       document.getElementById('cand-list').innerHTML = '<div class="empty">No candidates yet. Paste a CV above to add the first one.</div>';
       return;
     }
-    document.getElementById('cand-list').innerHTML = candidates.map(c=>`
+    document.getElementById('cand-list').innerHTML = candidates.map(c => `
       <div class="cand-card">
         <div class="cand-av" style="background:${c.avatar_color};color:${c.avatar_text_color}">${c.avatar_initials}</div>
         <div style="flex:1">
           <div class="cand-name">${c.name}</div>
-          <div class="cand-role">${c.current_title||'—'} · ${c.current_company||'—'}</div>
+          <div class="cand-role">${c.current_title || '—'} · ${c.current_company || '—'}</div>
           <div class="cand-chips">
-            <span class="chip">📍 ${c.location||'—'}</span>
-            <span class="chip">${c.years_experience||'?'} yrs exp</span>
-            ${(c.industries||[]).slice(0,2).map(i=>`<span class="chip">${i}</span>`).join('')}
+            <span class="chip">📍 ${c.location || '—'}</span>
+            <span class="chip">${c.years_experience || '?'} yrs exp</span>
+            ${(c.industries || []).slice(0, 2).map(i => `<span class="chip">${i}</span>`).join('')}
           </div>
-          <div class="cand-summary">${(c.summary||'').slice(0,140)}${(c.summary||'').length>140?'…':''}</div>
+          <div class="cand-summary">${(c.summary || '').slice(0, 140)}${(c.summary || '').length > 140 ? '…' : ''}</div>
         </div>
-      </div>
-    `).join('');
-  } catch(e) {
+      </div>`).join('');
+  } catch (e) {
     document.getElementById('cand-list').innerHTML = '<div class="empty">Could not load candidates.</div>';
   }
 }
-
-loadCandidates();
 </script>
 </body>
 </html>

@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SeaSearch - Role Workspace</title>
+<title>PlaceBoard — Role Workspace</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--sea-soft:#C5DFF5;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--jade-soft:#B8DFB9;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--violet:#2D1F6E;--violet-pale:#EEE9FB;--gold:#6B4F00;--gold-pale:#FDF8E1;--font:"DM Sans",sans-serif;--font-head:"Syne",sans-serif;--mono:"DM Mono",monospace;--r:10px;--rsm:6px;}
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--jade-soft:#B8DFB9;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--violet:#2D1F6E;--violet-pale:#EEE9FB;--gold:#6B4F00;--gold-pale:#FDF8E1;--font:"DM Sans",sans-serif;--font-head:"Syne",sans-serif;--mono:"DM Mono",monospace;--r:10px;--rsm:6px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
 .nav{height:52px;background:var(--ink);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--ink2)}
-.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
 .nav-logo span{color:#3589D4}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:#4CAF52}
 .nav-link{font-size:12px;padding:5px 10px;border-radius:6px;color:#D4D0C8;cursor:pointer}
 .nav-link:hover,.nav-link.on{background:var(--sea);color:#fff}
 .nav-right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .nav-av{width:30px;height:30px;border-radius:50%;background:var(--sea);color:#E8F2FB;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.nav-logout{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:var(--font)}
+.nav-logout:hover{color:#fff}
 .page{max-width:1100px;margin:0 auto;padding:20px 24px}
 .back{font-size:12px;color:var(--ink3);cursor:pointer;margin-bottom:14px;display:inline-flex;align-items:center;gap:5px}
 .back:hover{color:var(--ink)}
@@ -35,12 +39,10 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
 .hdiv{height:1px;background:var(--wire);margin:5px 0}
 .total-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:2px}
 .total-val{font-size:18px;font-weight:600;color:var(--ink);font-family:var(--font-head)}
-.picked-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;background:var(--jade-pale);color:var(--jade);border:1px solid var(--jade-soft);border-radius:20px;padding:4px 12px;margin-top:8px}
 .badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
 .b-sea{background:var(--sea-pale);color:var(--sea)}
 .b-jade{background:var(--jade-pale);color:var(--jade)}
 .b-amber{background:var(--amber-pale);color:var(--amber)}
-.b-violet{background:var(--violet-pale);color:var(--violet)}
 .b-gold{background:var(--gold-pale);color:var(--gold)}
 .b-ruby{background:var(--ruby-pale);color:var(--ruby)}
 .tabs{display:flex;border-bottom:1px solid var(--wire);margin-bottom:14px}
@@ -72,18 +74,18 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
 .flag-item{font-size:11px;padding:5px 10px;border-radius:var(--rsm);display:flex;align-items:flex-start;gap:7px;margin-bottom:5px;line-height:1.5}
 .fg{background:var(--jade-pale);color:var(--jade)}
 .fr{background:var(--ruby-pale);color:var(--ruby)}
-.qa-item{background:var(--mist2);border-radius:var(--rsm);padding:9px 12px;margin-bottom:6px;border:1px solid var(--wire)}
-.qa-num{font-size:10px;font-weight:500;color:var(--ink3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
-.qa-txt{font-size:12px;color:var(--ink)}
-.co-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.co-tile{background:var(--mist2);border-radius:var(--rsm);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid var(--wire);cursor:pointer}
-.co-tile:hover{border-color:var(--wire2)}
-.co-logo{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
-.co-name{font-size:10px;color:var(--ink);text-align:center}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px 0}
+.kcol-head{font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;justify-content:space-between}
+.kcnt{background:var(--mist2);border-radius:10px;padding:1px 6px;font-size:9px;font-family:var(--mono)}
+.kcard{background:#fff;border:1px solid var(--wire);border-radius:var(--rsm);padding:8px 10px;margin-bottom:6px}
+.kcard-name{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.kcard-role{font-size:10px;color:var(--ink3);margin-bottom:5px}
+.kbar-bg{height:3px;background:var(--mist2);border-radius:2px;margin-bottom:2px}
+.kbar-fill{height:3px;border-radius:2px}
+.kpct{font-size:9px;color:var(--ink3);font-family:var(--mono)}
 .ai-banner{background:var(--violet-pale);border:1px solid #C4B8F0;border-radius:var(--rsm);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--violet)}
 .match-list{display:flex;flex-direction:column;gap:8px}
 .mc{background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
-.mc.top{border-color:var(--sea3)}
 .mc-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
 .mc-body{flex:1;min-width:0}
 .mc-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -99,22 +101,9 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
 .mc-right{text-align:right;flex-shrink:0;min-width:80px}
 .mc-score{font-size:22px;font-weight:600;font-family:var(--font-head)}
 .mc-rank{font-size:10px;color:var(--ink3);margin-top:1px;font-family:var(--mono)}
-.mc-actions{display:flex;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--wire);flex-wrap:wrap}
-.mc-btn{font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--wire2);background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--font)}
-.mc-btn:hover{background:var(--mist2)}
-.mc-btn-blue{background:var(--sea);color:#fff;border-color:var(--sea)}
-.mc-btn-red{color:var(--ruby);border-color:#F7C1C1}
-.mc-reasoning{display:none;margin-top:8px;font-size:12px;color:var(--ink3);line-height:1.7;background:var(--mist2);border-left:2px solid #C4B8F0;padding:8px 12px;border-radius:0 var(--rsm) var(--rsm) 0}
-.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px 0}
-.kcol-head{font-size:10px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;justify-content:space-between}
-.kcnt{background:var(--mist2);border-radius:10px;padding:1px 6px;font-size:9px;font-family:var(--mono)}
-.kcard{background:#fff;border:1px solid var(--wire);border-radius:var(--rsm);padding:8px 10px;margin-bottom:6px;cursor:pointer}
-.kcard:hover{border-color:var(--wire2)}
-.kcard-name{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:2px}
-.kcard-role{font-size:10px;color:var(--ink3);margin-bottom:5px}
-.kbar-bg{height:3px;background:var(--mist2);border-radius:2px;margin-bottom:2px}
-.kbar-fill{height:3px;border-radius:2px}
-.kpct{font-size:9px;color:var(--ink3);font-family:var(--mono)}
+.ai-action-btn{font-size:12px;padding:7px 16px;border:1px solid var(--sea3);border-radius:var(--rsm);background:transparent;color:var(--sea);cursor:pointer;font-weight:500;font-family:var(--font)}
+.ai-action-btn:hover{background:var(--sea-pale)}
+.ai-action-btn:disabled{opacity:.5;cursor:not-allowed}
 .ctable{width:100%;border-collapse:collapse}
 .ctable th{font-size:10px;color:var(--ink3);font-weight:500;text-align:left;padding:7px 12px;border-bottom:1px solid var(--wire);text-transform:uppercase;letter-spacing:.05em}
 .ctable td{font-size:12px;color:var(--ink);padding:9px 12px;border-bottom:1px solid var(--wire);vertical-align:middle}
@@ -125,11 +114,7 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
 .mp-mid{background:var(--amber-pale);color:var(--amber)}
 .mp-low{background:var(--ruby-pale);color:var(--ruby)}
 .sdot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px}
-.ai-action-btn{font-size:12px;padding:7px 16px;border:1px solid var(--sea3);border-radius:var(--rsm);background:transparent;color:var(--sea);cursor:pointer;font-weight:500;font-family:var(--font)}
-.ai-action-btn:hover{background:var(--sea-pale)}
-.ai-action-btn:disabled{opacity:.5;cursor:not-allowed}
-.spinner{width:14px;height:14px;border:2px solid rgba(11,79,138,.2);border-top-color:var(--sea);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
-@keyframes spin{to{transform:rotate(360deg)}}
+.stage-sel{font-size:11px;padding:3px 8px;border:1px solid var(--wire2);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;font-family:var(--font)}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex}
 .modal{background:#fff;border-radius:var(--r);padding:24px;max-width:520px;width:90%;max-height:80vh;overflow-y:auto}
@@ -143,136 +128,74 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
 .cand-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
 .cand-name{font-size:12px;font-weight:500;color:var(--ink)}
 .cand-role{font-size:11px;color:var(--ink3)}
-.stage-sel{font-size:11px;padding:3px 8px;border:1px solid var(--wire2);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;font-family:var(--font)}
 .outreach-box{background:var(--mist2);border-radius:var(--rsm);padding:12px;font-size:12px;color:var(--ink);line-height:1.7;white-space:pre-wrap;margin-top:8px;border:1px solid var(--wire)}
 .empty-state{text-align:center;padding:32px;color:var(--ink3);font-size:13px}
+.spinner-sm{width:14px;height:14px;border:2px solid rgba(11,79,138,.2);border-top-color:var(--sea);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <nav class="nav">
-  <div class="nav-logo" onclick="window.location.href='/dashboard.html'">Sea<span>Search</span></div>
-  <div class="nav-link" onclick="window.location.href='/dashboard.html'">Dashboard</div>
-  <div class="nav-link" onclick="window.location.href='/job-listings.html'">Job listings</div>
-  <div class="nav-link on" onclick="window.location.href='/job-listings.html?filter=picked'">My roles</div>
-  <div class="nav-link" onclick="window.location.href='/candidates.html'">Candidates</div>
-  <div class="nav-right"><div class="nav-av" id="nav-av">AY</div></div>
+  <a class="nav-logo" href="/dashboard"><div class="nav-dot"></div>Place<span>Board</span></a>
+  <a class="nav-link" href="/dashboard">Dashboard</a>
+  <a class="nav-link" href="/job-listings">Job listings</a>
+  <a class="nav-link on" href="/job-listings?filter=picked">My roles</a>
+  <a class="nav-link" href="/candidates">Candidates</a>
+  <div class="nav-right">
+    <div class="nav-av" id="nav-av">—</div>
+    <button class="nav-logout" onclick="logout()">Log out</button>
+  </div>
 </nav>
 
 <div class="page">
-  <div class="back" onclick="window.location.href='/job-listings.html?filter=picked'">← Back to my roles</div>
+  <a class="back" href="/job-listings?filter=picked">← Back to my roles</a>
+  <div class="role-hdr" id="role-hdr"><div style="text-align:center;padding:20px;color:var(--ink3);width:100%">Loading role…</div></div>
 
-  <!-- ROLE HEADER -->
-  <div class="role-hdr" id="role-hdr">
-    <div style="text-align:center;padding:20px;color:var(--ink3);width:100%">Loading role…</div>
-  </div>
-
-  <!-- TABS -->
   <div class="tabs">
     <div class="tab on" onclick="switchTab('overview',this)">Overview</div>
     <div class="tab" onclick="switchTab('pipeline',this)">Pipeline</div>
     <div class="tab" onclick="switchTab('candidates',this)">Candidates</div>
     <div class="tab" onclick="switchTab('aipanel',this)">AI matching</div>
-    <div class="tab" onclick="switchTab('activity',this)">Activity log</div>
   </div>
 
-  <!-- OVERVIEW -->
   <div class="panel on" id="panel-overview">
-    <div class="stats-grid" id="overview-stats">
+    <div class="stats-grid">
       <div class="sc"><div class="sc-num" id="stat-sourced">0</div><div class="sc-lbl">Candidates sourced</div></div>
       <div class="sc"><div class="sc-num" id="stat-screened">0</div><div class="sc-lbl">AI screened</div></div>
       <div class="sc"><div class="sc-num" id="stat-interviews">0</div><div class="sc-lbl">Interviews set</div></div>
       <div class="sc"><div class="sc-num" id="stat-topscore">—</div><div class="sc-lbl">Top match score</div></div>
     </div>
-
-    <div class="sblock">
-      <div class="sblock-head" onclick="toggleBlock(this)">
-        <div class="sblock-title">📄 Job description</div>
-        <span style="font-size:11px;color:var(--ink3)">▲</span>
-      </div>
-      <div class="sblock-body" id="jd-body">Loading…</div>
-    </div>
-
-    <div class="sblock">
-      <div class="sblock-head" onclick="toggleBlock(this)">
-        <div class="sblock-title">🎯 Candidate screening flags</div>
-        <span style="font-size:11px;color:var(--ink3)">▲</span>
-      </div>
-      <div class="sblock-body" id="flags-body">Loading…</div>
-    </div>
-
-    <div class="sblock">
-      <div class="sblock-head" onclick="toggleBlock(this)">
-        <div class="sblock-title">💬 Required candidate Q&amp;A</div>
-        <span style="font-size:11px;color:var(--ink3)">▲</span>
-      </div>
-      <div class="sblock-body" id="qa-body">Loading…</div>
-    </div>
-
-    <div class="sblock">
-      <div class="sblock-head" onclick="toggleBlock(this)">
-        <div class="sblock-title">✅ Role requirements</div>
-        <span style="font-size:11px;color:var(--ink3)">▲</span>
-      </div>
-      <div class="sblock-body" id="req-body">Loading…</div>
-    </div>
-
-    <div class="sblock">
-      <div class="sblock-head" onclick="toggleBlock(this)">
-        <div class="sblock-title">🏢 Ideal source companies</div>
-        <span style="font-size:11px;color:var(--ink3)">▲</span>
-      </div>
-      <div class="sblock-body" id="companies-body">Loading…</div>
-    </div>
-
-    <div style="margin-top:8px">
-      <button class="ai-action-btn" onclick="switchTab('aipanel',document.querySelectorAll('.tab')[3])">⚙ Run AI candidate matching →</button>
-    </div>
+    <div class="sblock"><div class="sblock-head" onclick="toggleBlock(this)"><div class="sblock-title">📄 Job description</div><span style="font-size:11px;color:var(--ink3)">▲</span></div><div class="sblock-body" id="jd-body">Loading…</div></div>
+    <div class="sblock"><div class="sblock-head" onclick="toggleBlock(this)"><div class="sblock-title">🎯 Screening flags</div><span style="font-size:11px;color:var(--ink3)">▲</span></div><div class="sblock-body" id="flags-body">Loading…</div></div>
+    <div class="sblock"><div class="sblock-head" onclick="toggleBlock(this)"><div class="sblock-title">✅ Requirements</div><span style="font-size:11px;color:var(--ink3)">▲</span></div><div class="sblock-body" id="req-body">Loading…</div></div>
   </div>
 
-  <!-- PIPELINE -->
-  <div class="panel" id="panel-pipeline">
-    <div class="kanban" id="kanban-board">
-      <div class="empty-state" style="grid-column:1/-1">Loading pipeline…</div>
-    </div>
-  </div>
+  <div class="panel" id="panel-pipeline"><div class="kanban" id="kanban-board"><div class="empty-state" style="grid-column:1/-1">Loading pipeline…</div></div></div>
 
-  <!-- CANDIDATES -->
   <div class="panel" id="panel-candidates">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div style="font-size:13px;font-weight:500" id="cand-count">Candidates in pipeline</div>
       <button class="ai-action-btn" style="font-size:11px;padding:5px 14px" onclick="openAddCandidateModal()">+ Add candidate</button>
     </div>
     <div style="background:#fff;border:1px solid var(--wire);border-radius:var(--r);overflow:hidden">
-      <table class="ctable">
-        <thead><tr><th>Candidate</th><th>Current role</th><th>AI match</th><th>Stage</th><th>Last activity</th><th>Actions</th></tr></thead>
-        <tbody id="cand-table-body"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--ink3)">Loading…</td></tr></tbody>
-      </table>
+      <table class="ctable"><thead><tr><th>Candidate</th><th>Current role</th><th>AI match</th><th>Stage</th><th>Actions</th></tr></thead>
+      <tbody id="cand-table-body"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--ink3)">Loading…</td></tr></tbody></table>
     </div>
   </div>
 
-  <!-- AI MATCHING -->
   <div class="panel" id="panel-aipanel">
-    <div class="ai-banner" id="ai-banner">⚙ Click "Run AI Matching" to score all candidates against this role's requirements · Powered by GPT</div>
+    <div class="ai-banner" id="ai-banner">⚙ Add candidates to the pipeline first, then run AI matching to score them.</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
-      <div class="sc"><div class="sc-num" id="ai-total">0</div><div class="sc-lbl">Candidates scored</div></div>
-      <div class="sc" style="background:#EAF4EB"><div class="sc-num" id="ai-strong" style="color:#1A4D1E">0</div><div class="sc-lbl">Strong matches (80%+)</div></div>
-      <div class="sc" style="background:#FDF0E8"><div class="sc-num" id="ai-moderate" style="color:#7A3B0A">0</div><div class="sc-lbl">Moderate (60–79%)</div></div>
+      <div class="sc"><div class="sc-num" id="ai-total">0</div><div class="sc-lbl">Scored</div></div>
+      <div class="sc" style="background:#EAF4EB"><div class="sc-num" id="ai-strong" style="color:#1A4D1E">0</div><div class="sc-lbl">Strong (80%+)</div></div>
+      <div class="sc" style="background:#FDF0E8"><div class="sc-num" id="ai-moderate" style="color:#7A3B0A">0</div><div class="sc-lbl">Moderate (60-79%)</div></div>
       <div class="sc" style="background:#FBE8E8"><div class="sc-num" id="ai-weak" style="color:#7A1A1A">0</div><div class="sc-lbl">Weak (&lt;60%)</div></div>
     </div>
     <div style="margin-bottom:14px;display:flex;gap:8px">
       <button class="ai-action-btn" id="run-match-btn" onclick="runMatching()">⚙ Run AI Matching →</button>
       <button class="ai-action-btn" onclick="openAddCandidateModal()" style="border-color:var(--wire2);color:var(--ink3)">+ Add candidates first</button>
     </div>
-    <div class="match-list" id="match-list">
-      <div class="empty-state">No match results yet. Add candidates then run AI matching.</div>
-    </div>
-  </div>
-
-  <!-- ACTIVITY -->
-  <div class="panel" id="panel-activity">
-    <div style="background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:0" id="activity-log">
-      <div style="padding:20px;text-align:center;color:var(--ink3);font-size:13px">Loading activity…</div>
-    </div>
+    <div class="match-list" id="match-list"><div class="empty-state">No match results yet. Add candidates then run AI matching.</div></div>
   </div>
 </div>
 
@@ -281,8 +204,8 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
   <div class="modal">
     <button class="modal-close" onclick="closeModal('add-cand-modal')">✕</button>
     <div class="modal-title">Add candidate to pipeline</div>
-    <div class="modal-sub">Select from existing candidates or go to Candidates page to add new ones via CV.</div>
-    <div class="cand-select-list" id="cand-select-list">Loading candidates…</div>
+    <div class="modal-sub">Select from existing candidates</div>
+    <div class="cand-select-list" id="cand-select-list">Loading…</div>
     <div style="margin-top:14px;display:flex;gap:8px">
       <button class="ai-action-btn" onclick="addSelectedCandidates()">Add selected →</button>
       <button class="ai-action-btn" style="border-color:var(--wire2);color:var(--ink3)" onclick="closeModal('add-cand-modal')">Cancel</button>
@@ -295,448 +218,306 @@ body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height
   <div class="modal">
     <button class="modal-close" onclick="closeModal('outreach-modal')">✕</button>
     <div class="modal-title">Draft outreach message</div>
-    <div class="modal-sub" id="outreach-sub">Generating personalized message…</div>
+    <div class="modal-sub" id="outreach-sub">Generating…</div>
     <div class="outreach-box" id="outreach-text">Loading…</div>
     <div style="margin-top:12px;display:flex;gap:8px">
-      <button class="ai-action-btn" onclick="copyOutreach()">Copy message</button>
+      <button class="ai-action-btn" onclick="navigator.clipboard.writeText(document.getElementById('outreach-text').textContent)">Copy</button>
       <button class="ai-action-btn" style="border-color:var(--wire2);color:var(--ink3)" onclick="closeModal('outreach-modal')">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- INTERVIEW Q MODAL -->
-<div class="modal-overlay" id="iq-modal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('iq-modal')">✕</button>
-    <div class="modal-title">AI-generated interview questions</div>
-    <div class="modal-sub">Tailored screening questions for this role</div>
-    <div id="iq-list">Loading…</div>
-    <div style="margin-top:12px">
-      <button class="ai-action-btn" style="border-color:var(--wire2);color:var(--ink3)" onclick="closeModal('iq-modal')">Close</button>
     </div>
   </div>
 </div>
 
 <script src="/static/app.js"></script>
 <script>
-const session = getSession();
-if (session) document.getElementById('nav-av').textContent = session.avatar_initials || 'AY';
-injectSwitcher();
-
+let currentUser = null;
 const params = new URLSearchParams(window.location.search);
 const jobId = params.get('job');
-if (!jobId) window.location.href = '/job-listings.html';
+if (!jobId) window.location.href = '/job-listings';
 
 let job = null;
 let pipeline = [];
 let allCandidates = [];
 let selectedCandIds = new Set();
 
-// ── INIT ──────────────────────────────────────────────────────────────────────
+(async () => {
+  currentUser = await requireAuth(['recruiter', 'admin'], '/login');
+  if (!currentUser) return;
+  document.getElementById('nav-av').textContent = currentUser.avatar_initials;
+  await init();
+})();
+
 async function init() {
-  if (!jobId) return;
   try {
     const [jobRes, pipeRes] = await Promise.all([
-      fetch(`${API}/jobs/${jobId}?recruiter_id=${session?.id||''}`),
-      session ? fetch(`${API}/matching/pipeline/${jobId}/${session.id}`) : Promise.resolve({json:()=>[]})
+      apiGet(`/jobs/${jobId}`),
+      apiGet(`/matching/pipeline/${jobId}`),
     ]);
-    job = await jobRes.json();
-    pipeline = await pipeRes.json();
+    job = jobRes;
+    pipeline = pipeRes;
     renderHeader();
     renderOverview();
     renderPipeline();
     renderCandidatesTab();
     renderMatchingTab();
-    renderActivity();
     updateStats();
-  } catch(e) {
-    document.getElementById('role-hdr').innerHTML = '<div style="padding:20px;color:var(--ruby)">Error loading role. Is the backend running?</div>';
+  } catch (e) {
+    document.getElementById('role-hdr').innerHTML = '<div style="padding:20px;color:var(--ruby)">Error loading role.</div>';
   }
 }
 
-// ── HEADER ────────────────────────────────────────────────────────────────────
 function renderHeader() {
   const [bg, fg] = logoStyle(job.company);
-  const initials = (job.company||'').slice(0,2).toUpperCase();
+  const initials = (job.company || '').slice(0, 2).toUpperCase();
   document.getElementById('role-hdr').innerHTML = `
     <div class="rh-logo" style="background:${bg};color:${fg};border-color:${fg}33">${initials}</div>
     <div class="rh-info">
       <div class="rh-co">${job.company} — ${job.location}</div>
-      <div class="rh-title">
-        <div class="adot"></div>${job.title}
-        <span class="badge b-jade">✓ Picked by you</span>
+      <div class="rh-title"><div class="adot"></div>${job.title}
+        ${job.picked ? '<span class="badge b-jade">✓ Picked</span>' : ''}
         ${job.is_exclusive ? '<span class="badge b-gold">⭐ Exclusive</span>' : ''}
       </div>
       <div class="rh-chips">
         <span class="chip">💼 ${job.employment_type}</span>
         <span class="chip">📍 ${job.location}</span>
-        <span class="chip">💰 ${job.currency} ${fmtCurrency(job.salary_min,'')}–${fmtCurrency(job.salary_max,'')}</span>
-        <span class="chip">�� ${job.industry}</span>
+        <span class="chip">💰 ${job.currency} ${fmtCurrency(job.salary_min, '')}–${fmtCurrency(job.salary_max, '')}</span>
         <span class="chip">🏆 ${job.seniority}</span>
-        <span class="chip">👥 ${job.openings} opening${job.openings>1?'s':''}</span>
       </div>
-      <div class="rh-desc">${job.description||''}</div>
+      <div class="rh-desc">${job.description || ''}</div>
     </div>
     <div class="rh-reward">
       <div class="rew-lbl">Base hire reward</div>
-      <div class="rew-val">${job.currency} ${fmtCurrency(job.reward_min,'')} – ${fmtCurrency(job.reward_max,'')}</div>
+      <div class="rew-val">${job.currency} ${fmtCurrency(job.reward_min, '')} – ${fmtCurrency(job.reward_max, '')}</div>
       <div class="rew-pct">${job.reward_pct}% of first year salary</div>
       <div class="hdiv"></div>
       <div class="total-lbl">Total base reward</div>
-      <div class="total-val">${job.currency} ${fmtCurrency(job.reward_min,'')}–${fmtCurrency(job.reward_max,'')}+</div>
-      <div class="picked-badge">⚡ You picked this role</div>
-    </div>
-  `;
+      <div class="total-val">${job.currency} ${fmtCurrency(job.reward_min, '')}–${fmtCurrency(job.reward_max, '')}+</div>
+    </div>`;
 }
 
-// ── OVERVIEW ──────────────────────────────────────────────────────────────────
 function renderOverview() {
-  // JD
-  const resp = (job.responsibilities||[]).map(r=>`<li>${r}</li>`).join('');
+  const resp = (job.responsibilities || []).map(r => `<li>${r}</li>`).join('');
   document.getElementById('jd-body').innerHTML = `
-    <div class="jd-lbl">About the role</div>
-    <div class="jd-txt">${job.description||''}</div>
-    <div class="jd-lbl">Key responsibilities</div>
-    <ul class="jd-list">${resp}</ul>
-  `;
-
-  // Flags
-  const gf = (job.green_flags||[]).map(f=>`<div class="flag-item fg">✓ ${f}</div>`).join('');
-  const rf = (job.red_flags||[]).map(f=>`<div class="flag-item fr">✕ ${f}</div>`).join('');
-  document.getElementById('flags-body').innerHTML = `
-    <div class="flags-grid">
-      <div>
-        <div class="flag-col-head" style="color:#1A4D1E">
-          <div style="width:18px;height:18px;border-radius:50%;background:var(--jade-pale);display:flex;align-items:center;justify-content:center;font-size:10px">✓</div>
-          Green flags
-        </div>${gf}
-      </div>
-      <div>
-        <div class="flag-col-head" style="color:#7A1A1A">
-          <div style="width:18px;height:18px;border-radius:50%;background:var(--ruby-pale);display:flex;align-items:center;justify-content:center;font-size:10px">✕</div>
-          Red flags
-        </div>${rf}
-      </div>
-    </div>`;
-
-  // Q&A
-  const qa = (job.screening_qa||[]).map((q,i)=>`
-    <div class="qa-item"><div class="qa-num">Question ${i+1}</div><div class="qa-txt">${q.question}</div></div>
-  `).join('');
-  document.getElementById('qa-body').innerHTML = qa || '<div style="color:var(--ink3);font-size:12px">No screening questions.</div>';
-
-  // Requirements
-  const mh = (job.must_have||[]).map(r=>`<div class="req-item">${r}</div>`).join('');
-  const nth = (job.nice_to_have||[]).map(r=>`<div class="req-item">${r}</div>`).join('');
-  document.getElementById('req-body').innerHTML = `
-    <div class="req-grid">
-      <div class="req-card"><div class="req-title">Must-have</div>${mh}</div>
-      <div class="req-card"><div class="req-title">Nice to have</div>${nth}</div>
-    </div>`;
-
-  // Companies
-  const cos = (job.ideal_companies||[]).map(c=>{
-    const [bg,fg] = logoStyle(c);
-    return `<div class="co-tile"><div class="co-logo" style="background:${bg};color:${fg};font-size:10px">${c.slice(0,4)}</div><div class="co-name">${c}</div></div>`;
-  }).join('');
-  document.getElementById('companies-body').innerHTML = `<div class="co-grid">${cos}</div>`;
+    <div class="jd-lbl">About the role</div><div class="jd-txt">${job.description || ''}</div>
+    <div class="jd-lbl">Key responsibilities</div><ul class="jd-list">${resp}</ul>`;
+  const gf = (job.green_flags || []).map(f => `<div class="flag-item fg">✓ ${f}</div>`).join('');
+  const rf = (job.red_flags || []).map(f => `<div class="flag-item fr">✕ ${f}</div>`).join('');
+  document.getElementById('flags-body').innerHTML = `<div class="flags-grid"><div><div class="flag-col-head" style="color:#1A4D1E">Green flags</div>${gf}</div><div><div class="flag-col-head" style="color:#7A1A1A">Red flags</div>${rf}</div></div>`;
+  const mh = (job.must_have || []).map(r => `<div class="req-item">${r}</div>`).join('');
+  const nth = (job.nice_to_have || []).map(r => `<div class="req-item">${r}</div>`).join('');
+  document.getElementById('req-body').innerHTML = `<div class="req-grid"><div class="req-card"><div class="req-title">Must-have</div>${mh}</div><div class="req-card"><div class="req-title">Nice to have</div>${nth}</div></div>`;
 }
 
-// ── STATS ─────────────────────────────────────────────────────────────────────
 function updateStats() {
   const total = pipeline.length;
-  const screened = pipeline.filter(p=>['screened','interviewed','offered','hired'].includes(p.stage)).length;
-  const interviewed = pipeline.filter(p=>['interviewed','offered','hired'].includes(p.stage)).length;
-  const scored = pipeline.filter(p=>p.ai_score).map(p=>p.ai_score);
+  const screened = pipeline.filter(p => ['screened', 'interviewed', 'offered', 'hired'].includes(p.stage)).length;
+  const interviewed = pipeline.filter(p => ['interviewed', 'offered', 'hired'].includes(p.stage)).length;
+  const scored = pipeline.filter(p => p.ai_score).map(p => p.ai_score);
   const topScore = scored.length ? Math.max(...scored) : null;
   document.getElementById('stat-sourced').textContent = total;
   document.getElementById('stat-screened').textContent = screened;
   document.getElementById('stat-interviews').textContent = interviewed;
-  document.getElementById('stat-topscore').textContent = topScore ? topScore+'%' : '—';
+  document.getElementById('stat-topscore').textContent = topScore ? topScore + '%' : '—';
 }
 
-// ── PIPELINE KANBAN ───────────────────────────────────────────────────────────
 function renderPipeline() {
-  const stages = ['sourced','screened','interviewed','offered','hired'];
-  const cols = stages.map(stage => {
-    const entries = pipeline.filter(p=>p.stage===stage);
-    const cards = entries.map(p=>{
+  const stages = ['sourced', 'screened', 'interviewed', 'offered', 'hired'];
+  document.getElementById('kanban-board').innerHTML = stages.map(stage => {
+    const entries = pipeline.filter(p => p.stage === stage);
+    const cards = entries.map(p => {
       const c = p.candidate;
       const score = p.ai_score;
       const color = score ? STAGE_COLORS[stage] : '#888780';
-      return `
-        <div class="kcard" onclick="switchTab('candidates',document.querySelectorAll('.tab')[2])">
-          <div class="kcard-name">${c?.name||'Unknown'}</div>
-          <div class="kcard-role">${c?.current_title||''}, ${c?.current_company||''}</div>
-          <div class="kbar-bg"><div class="kbar-fill" style="width:${score||0}%;background:${color}"></div></div>
-          <div class="kpct">${score ? score+'% match' : 'Not scored'}</div>
-        </div>`;
+      return `<div class="kcard"><div class="kcard-name">${c?.name || 'Unknown'}</div><div class="kcard-role">${c?.current_title || ''}</div><div class="kbar-bg"><div class="kbar-fill" style="width:${score || 0}%;background:${color}"></div></div><div class="kpct">${score ? score + '% match' : 'Not scored'}</div></div>`;
     }).join('');
-    return `
-      <div>
-        <div class="kcol-head" style="color:${STAGE_COLORS[stage]}">${STAGE_LABELS[stage]}<span class="kcnt">${entries.length}</span></div>
-        ${cards || '<div style="font-size:11px;color:var(--ink3);text-align:center;padding:8px 0">Empty</div>'}
-      </div>`;
+    return `<div><div class="kcol-head" style="color:${STAGE_COLORS[stage]}">${STAGE_LABELS[stage]}<span class="kcnt">${entries.length}</span></div>${cards || '<div style="font-size:11px;color:var(--ink3);text-align:center;padding:8px 0">Empty</div>'}</div>`;
   }).join('');
-  document.getElementById('kanban-board').innerHTML = cols;
 }
 
-// ── CANDIDATES TAB ────────────────────────────────────────────────────────────
 function renderCandidatesTab() {
   document.getElementById('cand-count').textContent = `${pipeline.length} candidates in pipeline`;
-  const sorted = [...pipeline].sort((a,b)=>(b.ai_score||0)-(a.ai_score||0));
+  const sorted = [...pipeline].sort((a, b) => (b.ai_score || 0) - (a.ai_score || 0));
   if (!sorted.length) {
-    document.getElementById('cand-table-body').innerHTML = `<tr><td colspan="6"><div class="empty-state">No candidates yet. Click "+ Add candidate" to add some.</div></td></tr>`;
+    document.getElementById('cand-table-body').innerHTML = '<tr><td colspan="5"><div class="empty-state">No candidates yet. Click "+ Add candidate".</div></td></tr>';
     return;
   }
-  document.getElementById('cand-table-body').innerHTML = sorted.map(p=>{
+  document.getElementById('cand-table-body').innerHTML = sorted.map(p => {
     const c = p.candidate;
     const score = p.ai_score;
-    const scoreClass = score>=80?'mp-high':score>=60?'mp-mid':'mp-low';
-    const stageOpts = ['sourced','screened','interviewed','offered','hired'].map(s=>
-      `<option value="${s}" ${p.stage===s?'selected':''}>${STAGE_LABELS[s]}</option>`
-    ).join('');
-    return `
-      <tr>
-        <td><strong>${c?.name||'—'}</strong></td>
-        <td>${c?.current_title||'—'}, ${c?.current_company||'—'}</td>
-        <td>${score ? `<span class="mpill ${scoreClass}">${score}%</span>` : '<span style="color:var(--ink3);font-size:11px">Not scored</span>'}</td>
-        <td><span class="sdot" style="background:${STAGE_COLORS[p.stage]}"></span>${STAGE_LABELS[p.stage]}</td>
-        <td style="font-size:11px;color:var(--ink3)">${timeAgo(p.updated_at)}</td>
-        <td style="display:flex;gap:5px;align-items:center">
-          <select class="stage-sel" onchange="updateStage('${p.id}',this.value)">${stageOpts}</select>
-          <button class="mc-btn" onclick="openOutreach('${jobId}','${c?.id}','${c?.name}')">Outreach</button>
-        </td>
-      </tr>`;
+    const scoreClass = score >= 80 ? 'mp-high' : score >= 60 ? 'mp-mid' : 'mp-low';
+    const stageOpts = ['sourced', 'screened', 'interviewed', 'offered', 'hired'].map(s => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('');
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="cand-av" style="width:28px;height:28px;border-radius:50%;background:${c?.avatar_color};color:${c?.avatar_text_color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500">${c?.avatar_initials || '??'}</div><div><div style="font-weight:500">${c?.name || 'Unknown'}</div></div></div></td>
+      <td>${c?.current_title || '—'}</td>
+      <td>${score ? `<span class="mpill ${scoreClass}">${score}%</span>` : '—'}</td>
+      <td><select class="stage-sel" onchange="updateStage('${p.id}',this.value)">${stageOpts}</select></td>
+      <td><button class="ai-action-btn" style="font-size:10px;padding:3px 8px" onclick="draftOutreach('${c?.id}')">Outreach</button></td>
+    </tr>`;
   }).join('');
 }
 
-// ── AI MATCHING TAB ───────────────────────────────────────────────────────────
 function renderMatchingTab() {
-  const scored = pipeline.filter(p=>p.ai_score);
+  const scored = pipeline.filter(p => p.ai_score);
   document.getElementById('ai-total').textContent = scored.length;
-  document.getElementById('ai-strong').textContent = scored.filter(p=>p.ai_score>=80).length;
-  document.getElementById('ai-moderate').textContent = scored.filter(p=>p.ai_score>=60&&p.ai_score<80).length;
-  document.getElementById('ai-weak').textContent = scored.filter(p=>p.ai_score<60).length;
+  document.getElementById('ai-strong').textContent = scored.filter(p => p.ai_score >= 80).length;
+  document.getElementById('ai-moderate').textContent = scored.filter(p => p.ai_score >= 60 && p.ai_score < 80).length;
+  document.getElementById('ai-weak').textContent = scored.filter(p => p.ai_score < 60).length;
+
+  // Show contextual hint based on pipeline size
+  const banner = document.getElementById('ai-banner');
+  if (pipeline.length === 0) {
+    banner.textContent = '⚙ Add candidates to the pipeline first, then run AI matching to score them.';
+  } else if (pipeline.length === 1) {
+    banner.innerHTML = '⚙ <strong>1 candidate</strong> in pipeline — AI will score their fit against this role. Add more candidates to compare and rank them.';
+  } else {
+    banner.textContent = `⚙ ${pipeline.length} candidates in pipeline — click "Run AI Matching" to score and rank all of them.`;
+  }
 
   if (!scored.length) {
-    document.getElementById('match-list').innerHTML = '<div class="empty-state">No match results yet. Add candidates then click "Run AI Matching".</div>';
+    document.getElementById('match-list').innerHTML = pipeline.length
+      ? '<div class="empty-state">No scores yet. Click "Run AI Matching" to score ' + (pipeline.length === 1 ? 'this candidate' : 'all candidates') + '.</div>'
+      : '<div class="empty-state">Add candidates to the pipeline first.</div>';
     return;
   }
-
-  const sorted = [...scored].sort((a,b)=>(b.ai_score||0)-(a.ai_score||0));
-  document.getElementById('match-list').innerHTML = sorted.map((p,i)=>{
+  const sorted = [...scored].sort((a, b) => (b.ai_score || 0) - (a.ai_score || 0));
+  document.getElementById('match-list').innerHTML = sorted.map(p => {
     const c = p.candidate;
-    const bd = p.ai_breakdown||{};
-    const gf = (p.ai_green_flags||[]).map(f=>`<span class="fp-g">✓ ${f}</span>`).join('');
-    const rf = (p.ai_red_flags||[]).map(f=>`<span class="fp-r">⚠ ${f}</span>`).join('');
-    const color = scoreColor(p.ai_score);
-    const isTop = p.ai_score >= 80;
-    const rankLabel = p.ai_rank===1?'🏆 #1 Pick':p.ai_rank<=3?`Top ${p.ai_rank}`:`#${p.ai_rank}`;
-    return `
-      <div class="mc ${isTop?'top':''}">
-        <div class="mc-av" style="background:${c?.avatar_color||'#E8F2FB'};color:${c?.avatar_text_color||'#0B4F8A'}">${c?.avatar_initials||'??'}</div>
-        <div class="mc-body">
-          <div class="mc-name">
-            ${c?.name||'Unknown'}
-            ${p.ai_rank<=3?`<span class="badge b-amber">${rankLabel}</span>`:''}
-            ${isTop?'<span class="badge b-jade">Strong match</span>':''}
-          </div>
-          <div class="mc-role">${c?.current_title||''} · ${c?.current_company||''} · ${c?.location||''} · ${c?.years_experience||'?'} yrs exp · Stage: ${STAGE_LABELS[p.stage]}</div>
-          ${bd.experience!==undefined?`<div class="bd-row"><div class="bd-lbl">Experience</div><div class="bd-bg"><div class="bd-fill" style="width:${bd.experience}%;background:#3589D4"></div></div><div class="bd-pct">${bd.experience}%</div></div>`:''}
-          ${bd.industry_fit!==undefined?`<div class="bd-row"><div class="bd-lbl">Industry fit</div><div class="bd-bg"><div class="bd-fill" style="width:${bd.industry_fit}%;background:#2E7D33"></div></div><div class="bd-pct">${bd.industry_fit}%</div></div>`:''}
-          ${bd.scope_match!==undefined?`<div class="bd-row"><div class="bd-lbl">Scope match</div><div class="bd-bg"><div class="bd-fill" style="width:${bd.scope_match}%;background:#4B3AA8"></div></div><div class="bd-pct">${bd.scope_match}%</div></div>`:''}
-          ${bd.leadership!==undefined?`<div class="bd-row"><div class="bd-lbl">Leadership</div><div class="bd-bg"><div class="bd-fill" style="width:${bd.leadership}%;background:#B85C1A"></div></div><div class="bd-pct">${bd.leadership}%</div></div>`:''}
-          <div class="mc-flags">${gf}${rf}</div>
-          <div class="mc-reasoning" id="reasoning-${p.id}">${p.ai_reasoning||''}</div>
-          <div class="mc-actions">
-            <button class="mc-btn mc-btn-blue">+ Add to shortlist</button>
-            <button class="mc-btn" onclick="openOutreach('${jobId}','${c?.id}','${c?.name}')">Draft outreach →</button>
-            <button class="mc-btn" onclick="openInterviewQs()">Interview Qs →</button>
-            <button class="mc-btn" onclick="toggleReasoning('${p.id}',this)">Show AI reasoning ▼</button>
-          </div>
-        </div>
-        <div class="mc-right">
-          <div class="mc-score" style="color:${color}">${p.ai_score}%</div>
-          <div class="mc-rank">Rank #${p.ai_rank||'?'} of ${scored.length}</div>
-        </div>
-      </div>`;
+    const bd = p.ai_breakdown || {};
+    const bdHtml = Object.entries(bd).map(([k, v]) => {
+      const color = v >= 80 ? 'var(--jade2)' : v >= 60 ? 'var(--amber2)' : 'var(--ruby2)';
+      return `<div class="bd-row"><div class="bd-lbl">${k.replace('_', ' ')}</div><div class="bd-bg"><div class="bd-fill" style="width:${v}%;background:${color}"></div></div><div class="bd-pct">${v}%</div></div>`;
+    }).join('');
+    const gFlags = (p.ai_green_flags || []).map(f => `<span class="fp-g">✓ ${f}</span>`).join('');
+    const rFlags = (p.ai_red_flags || []).map(f => `<span class="fp-r">✕ ${f}</span>`).join('');
+    return `<div class="mc">
+      <div class="mc-av" style="background:${c?.avatar_color};color:${c?.avatar_text_color}">${c?.avatar_initials || '??'}</div>
+      <div class="mc-body">
+        <div class="mc-name">${c?.name || 'Unknown'} <span class="badge b-sea">#${p.ai_rank || '—'}</span></div>
+        <div class="mc-role">${c?.current_title || '—'} at ${c?.current_company || '—'}</div>
+        ${bdHtml}
+        <div class="mc-flags">${gFlags}${rFlags}</div>
+      </div>
+      <div class="mc-right"><div class="mc-score" style="color:${scoreColor(p.ai_score)}">${p.ai_score}%</div><div class="mc-rank">${scored.length > 1 ? 'Rank #' + (p.ai_rank || '—') : 'Only candidate'}</div></div>
+    </div>`;
   }).join('');
 }
 
-// ── ACTIVITY ──────────────────────────────────────────────────────────────────
-function renderActivity() {
-  const events = [
-    {color:'#2E7D33', title:'You picked this role', sub:'Role added to your active pipeline', time:'Today'},
-    ...pipeline.filter(p=>p.stage==='offered').map(p=>({color:'#3589D4',title:`${p.candidate?.name} moved to Offered`,sub:`${job.title} · ${job.company}`,time:timeAgo(p.updated_at)})),
-    ...pipeline.filter(p=>p.ai_score).slice(0,1).map(p=>({color:'#4B3AA8',title:`AI matching completed`,sub:`${pipeline.filter(x=>x.ai_score).length} candidates scored`,time:'Recently'})),
-    {color:'#888780', title:`Role posted by ${job.company}`, sub:'Mandate received and role activated', time:timeAgo(job.created_at)},
-  ];
-  document.getElementById('activity-log').innerHTML = events.map(e=>`
-    <div style="display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--wire)">
-      <div style="width:8px;height:8px;border-radius:50%;background:${e.color};flex-shrink:0;margin-top:4px"></div>
-      <div>
-        <div style="font-size:12px;font-weight:500">${e.title}</div>
-        <div style="font-size:11px;color:var(--ink3)">${e.sub}</div>
-        <div style="font-size:10px;color:#C8C4BC;margin-top:1px;font-family:var(--mono)">${e.time}</div>
-      </div>
-    </div>`).join('');
-}
-
-// ── RUN AI MATCHING ───────────────────────────────────────────────────────────
-async function runMatching() {
-  if (!session) { alert('Please log in as recruiter.'); return; }
-  if (!pipeline.length) { alert('Add candidates to the pipeline first.'); return; }
-  const btn = document.getElementById('run-match-btn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>AI is scoring candidates…';
-  document.getElementById('ai-banner').textContent = '⚙ AI is analyzing candidates against role requirements…';
-  try {
-    const res = await fetch(`${API}/matching/run`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({job_id: jobId, recruiter_id: session.id})
-    });
-    if (!res.ok) { const e=await res.json(); throw new Error(e.detail||'API error'); }
-    const data = await res.json();
-    // Refresh pipeline
-    const pRes = await fetch(`${API}/matching/pipeline/${jobId}/${session.id}`);
-    pipeline = await pRes.json();
-    renderMatchingTab();
-    renderCandidatesTab();
-    renderPipeline();
-    updateStats();
-    document.getElementById('ai-banner').textContent = `⚙ AI scored ${data.results.length} candidates against the ${job.title} requirements · Powered by GPT`;
-  } catch(e) {
-    alert('Matching error: ' + e.message);
-    document.getElementById('ai-banner').textContent = '⚙ Error running matching. Try again.';
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '⚙ Re-run AI Matching →';
-  }
-}
-
-// ── ADD CANDIDATE MODAL ───────────────────────────────────────────────────────
-async function openAddCandidateModal() {
-  selectedCandIds.clear();
-  document.getElementById('add-cand-modal').classList.add('open');
-  const res = await fetch(`${API}/candidates/`);
-  allCandidates = await res.json();
-  const inPipeline = new Set(pipeline.map(p=>p.candidate_id));
-  const available = allCandidates.filter(c=>!inPipeline.has(c.id));
-  if (!available.length) {
-    document.getElementById('cand-select-list').innerHTML = '<div style="color:var(--ink3);font-size:12px;padding:8px">All candidates are already in this pipeline. Add more via the Candidates page.</div>';
-    return;
-  }
-  document.getElementById('cand-select-list').innerHTML = available.map(c=>`
-    <div class="cand-row" id="crow-${c.id}" onclick="toggleCandSelect('${c.id}')">
-      <div class="cand-av" style="background:${c.avatar_color};color:${c.avatar_text_color}">${c.avatar_initials}</div>
-      <div>
-        <div class="cand-name">${c.name}</div>
-        <div class="cand-role">${c.current_title||''} · ${c.current_company||''}</div>
-      </div>
-    </div>`).join('');
-}
-
-function toggleCandSelect(id) {
-  if (selectedCandIds.has(id)) { selectedCandIds.delete(id); document.getElementById('crow-'+id).classList.remove('selected'); }
-  else { selectedCandIds.add(id); document.getElementById('crow-'+id).classList.add('selected'); }
-}
-
-async function addSelectedCandidates() {
-  if (!selectedCandIds.size) { alert('Select at least one candidate.'); return; }
-  for (const cid of selectedCandIds) {
-    await fetch(`${API}/matching/add-candidate`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({job_id:jobId, candidate_id:cid, recruiter_id:session.id})
-    });
-  }
-  closeModal('add-cand-modal');
-  const pRes = await fetch(`${API}/matching/pipeline/${jobId}/${session.id}`);
-  pipeline = await pRes.json();
-  renderCandidatesTab();
-  renderPipeline();
-  updateStats();
-}
-
-// ── STAGE UPDATE ──────────────────────────────────────────────────────────────
-async function updateStage(pipelineId, stage) {
-  await fetch(`${API}/matching/update-stage`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({pipeline_id:pipelineId, stage})
-  });
-  const p = pipeline.find(x=>x.id===pipelineId);
-  if (p) p.stage = stage;
-  renderPipeline();
-  renderActivity();
-}
-
-// ── OUTREACH ──────────────────────────────────────────────────────────────────
-async function openOutreach(jid, cid, cname) {
-  document.getElementById('outreach-modal').classList.add('open');
-  document.getElementById('outreach-sub').textContent = `Generating personalized message for ${cname}…`;
-  document.getElementById('outreach-text').textContent = 'AI is writing…';
-  try {
-    const res = await fetch(`${API}/matching/outreach`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({job_id:jid, candidate_id:cid})
-    });
-    const data = await res.json();
-    document.getElementById('outreach-sub').textContent = `Personalized outreach for ${cname}`;
-    document.getElementById('outreach-text').textContent = data.message;
-  } catch(e) {
-    document.getElementById('outreach-text').textContent = 'Error generating message.';
-  }
-}
-
-function copyOutreach() {
-  navigator.clipboard.writeText(document.getElementById('outreach-text').textContent);
-  alert('Copied to clipboard!');
-}
-
-// ── INTERVIEW QS ──────────────────────────────────────────────────────────────
-async function openInterviewQs() {
-  document.getElementById('iq-modal').classList.add('open');
-  document.getElementById('iq-list').innerHTML = '<div style="color:var(--ink3);font-size:12px">Generating questions…</div>';
-  try {
-    const res = await fetch(`${API}/matching/interview-questions`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({job_id:jobId})
-    });
-    const data = await res.json();
-    document.getElementById('iq-list').innerHTML = (data.questions||[]).map((q,i)=>`
-      <div class="qa-item"><div class="qa-num">Question ${i+1}</div><div class="qa-txt">${q}</div></div>
-    `).join('');
-  } catch(e) {
-    document.getElementById('iq-list').innerHTML = '<div style="color:var(--ruby);font-size:12px">Error generating questions.</div>';
-  }
-}
-
-// ── HELPERS ───────────────────────────────────────────────────────────────────
 function switchTab(id, el) {
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('panel-' + id).classList.add('on');
   el.classList.add('on');
-  document.getElementById('panel-'+id).classList.add('on');
 }
 
 function toggleBlock(head) {
   const body = head.nextElementSibling;
-  const chev = head.querySelector('span');
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : 'block';
-  chev.textContent = open ? '▼' : '▲';
+  body.style.display = body.style.display === 'none' ? '' : 'none';
+  head.querySelector('span').textContent = body.style.display === 'none' ? '▼' : '▲';
 }
 
-function toggleReasoning(id, btn) {
-  const el = document.getElementById('reasoning-'+id);
-  const open = el.style.display === 'block';
-  el.style.display = open ? 'none' : 'block';
-  btn.textContent = open ? 'Show AI reasoning ▼' : 'Hide AI reasoning ▲';
+async function runMatching() {
+  const btn = document.getElementById('run-match-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-sm"></span>Running AI matching…';
+  try {
+    const result = await apiPost('/matching/run', { job_id: jobId });
+    pipeline = pipeline.map(p => {
+      const updated = result.results.find(r => r.candidate_id === p.candidate_id);
+      return updated || p;
+    });
+    renderPipeline();
+    renderCandidatesTab();
+    renderMatchingTab();
+    updateStats();
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '⚙ Run AI Matching →';
+  }
+}
+
+async function updateStage(pipelineId, stage) {
+  try {
+    await apiPost('/matching/update-stage', { pipeline_id: pipelineId, stage });
+    const entry = pipeline.find(p => p.id === pipelineId);
+    if (entry) entry.stage = stage;
+    renderPipeline();
+    updateStats();
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function openAddCandidateModal() {
+  document.getElementById('add-cand-modal').classList.add('open');
+  selectedCandIds.clear();
+  try {
+    allCandidates = await apiGet('/candidates/');
+    const existingIds = new Set(pipeline.map(p => p.candidate_id));
+    const inPipeline = allCandidates.filter(c => existingIds.has(c.id));
+    const available = allCandidates.filter(c => !existingIds.has(c.id));
+
+    let html = '';
+
+    // Show who's already in the pipeline
+    if (inPipeline.length) {
+      html += `<div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Already in pipeline (${inPipeline.length})</div>`;
+      html += inPipeline.map(c => `
+        <div class="cand-row" style="opacity:.5;cursor:default;background:var(--mist2)">
+          <div class="cand-av" style="background:${c.avatar_color};color:${c.avatar_text_color}">${c.avatar_initials}</div>
+          <div><div class="cand-name">${c.name}</div><div class="cand-role">${c.current_title || '—'} · ${c.current_company || '—'}</div></div>
+          <span style="margin-left:auto;font-size:10px;color:var(--ink3);font-family:var(--mono)">Added</span>
+        </div>`).join('');
+    }
+
+    // Show available candidates to add
+    if (available.length) {
+      if (inPipeline.length) html += `<div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px">Available to add (${available.length})</div>`;
+      html += available.map(c => `
+        <div class="cand-row" onclick="toggleCandSelect(this,'${c.id}')">
+          <div class="cand-av" style="background:${c.avatar_color};color:${c.avatar_text_color}">${c.avatar_initials}</div>
+          <div><div class="cand-name">${c.name}</div><div class="cand-role">${c.current_title || '—'} · ${c.current_company || '—'}</div></div>
+        </div>`).join('');
+    } else if (!allCandidates.length) {
+      html = '<div class="empty-state">No candidates yet. <a href="/candidates" style="color:var(--sea)">Add candidates via CV →</a></div>';
+    } else {
+      html += '<div style="text-align:center;padding:12px;font-size:12px;color:var(--ink3);margin-top:8px">All candidates are in the pipeline. <a href="/candidates" style="color:var(--sea)">Parse more CVs →</a></div>';
+    }
+
+    document.getElementById('cand-select-list').innerHTML = html;
+  } catch (e) {
+    document.getElementById('cand-select-list').innerHTML = '<div class="empty-state">Could not load candidates.</div>';
+  }
+}
+
+function toggleCandSelect(el, id) {
+  if (selectedCandIds.has(id)) { selectedCandIds.delete(id); el.classList.remove('selected'); }
+  else { selectedCandIds.add(id); el.classList.add('selected'); }
+}
+
+async function addSelectedCandidates() {
+  for (const cid of selectedCandIds) {
+    try { await apiPost('/matching/add-candidate', { job_id: jobId, candidate_id: cid }); } catch {}
+  }
+  closeModal('add-cand-modal');
+  pipeline = await apiGet(`/matching/pipeline/${jobId}`);
+  renderPipeline();
+  renderCandidatesTab();
+  renderMatchingTab();
+  updateStats();
+}
+
+async function draftOutreach(candidateId) {
+  document.getElementById('outreach-modal').classList.add('open');
+  document.getElementById('outreach-text').textContent = 'Generating personalized message…';
+  try {
+    const result = await apiPost('/matching/outreach', { job_id: jobId, candidate_id: candidateId });
+    document.getElementById('outreach-text').textContent = result.message;
+    document.getElementById('outreach-sub').textContent = 'Personalized outreach message';
+  } catch (e) {
+    document.getElementById('outreach-text').textContent = 'Error: ' + e.message;
+  }
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-init();
 </script>
 </body>
 </html>

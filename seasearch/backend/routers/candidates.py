@@ -1,13 +1,16 @@
+"""
+Candidate routes — parse CVs, list candidates.
+"""
+import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
-import uuid
 
 from db import get_db
-from models import Candidate
+from models import Candidate, User
 from ai import call_gpt
 from prompts import PARSE_CV_PROMPT
+from auth import require_active_user
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
 
@@ -16,8 +19,10 @@ AVATAR_COLORS = [
     ("#FDF0E8", "#7A3B0A"), ("#FBE8E8", "#7A1A1A"), ("#FDF8E1", "#6B4F00"),
 ]
 
+
 class CVInput(BaseModel):
     cv_text: str
+
 
 def candidate_to_dict(c: Candidate):
     return {
@@ -39,8 +44,9 @@ def candidate_to_dict(c: Candidate):
         "created_at": c.created_at.isoformat() if c.created_at else None,
     }
 
+
 @router.post("/parse")
-def parse_cv(body: CVInput, db: Session = Depends(get_db)):
+def parse_cv(body: CVInput, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     """AI parses a CV text into a structured candidate profile."""
     prompt = PARSE_CV_PROMPT.format(cv_text=body.cv_text)
     data = call_gpt(prompt)
@@ -70,19 +76,22 @@ def parse_cv(body: CVInput, db: Session = Depends(get_db)):
         avatar_initials=initials,
         avatar_color=bg,
         avatar_text_color=fg,
+        uploaded_by=user.id,
     )
     db.add(candidate)
     db.commit()
     db.refresh(candidate)
     return candidate_to_dict(candidate)
 
+
 @router.get("/")
-def list_candidates(db: Session = Depends(get_db)):
+def list_candidates(user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     candidates = db.query(Candidate).order_by(Candidate.created_at.desc()).all()
     return [candidate_to_dict(c) for c in candidates]
 
+
 @router.get("/{candidate_id}")
-def get_candidate(candidate_id: str, db: Session = Depends(get_db)):
+def get_candidate(candidate_id: str, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     c = db.query(Candidate).filter_by(id=candidate_id).first()
     if not c:
         raise HTTPException(404, "Candidate not found")

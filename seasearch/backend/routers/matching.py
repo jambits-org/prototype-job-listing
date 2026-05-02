@@ -1,37 +1,45 @@
+"""
+Matching routes — AI scoring, pipeline management.
+"""
 import json
 import uuid
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
 from typing import List, Optional
 
-from db import get_db
-from models import Job, Candidate, PipelineEntry, PickedRole
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
 from ai import call_gpt, call_gpt_text
-from prompts import MATCH_CANDIDATES_PROMPT, OUTREACH_DRAFT_PROMPT, INTERVIEW_QUESTIONS_PROMPT
+from auth import require_active_user, require_recruiter
+from db import get_db
+from models import Candidate, Job, PipelineEntry, PickedRole, User
+from prompts import INTERVIEW_QUESTIONS_PROMPT, MATCH_CANDIDATES_PROMPT, OUTREACH_DRAFT_PROMPT
 
 router = APIRouter(prefix="/matching", tags=["matching"])
 
+
 class MatchRequest(BaseModel):
     job_id: str
-    recruiter_id: str
-    candidate_ids: Optional[List[str]] = None  # if None, match all pipeline candidates
+
 
 class OutreachRequest(BaseModel):
     job_id: str
     candidate_id: str
 
+
 class InterviewQRequest(BaseModel):
     job_id: str
+
 
 class StageUpdateRequest(BaseModel):
     pipeline_id: str
     stage: str
 
+
 class AddCandidateRequest(BaseModel):
     job_id: str
     candidate_id: str
-    recruiter_id: str
+
 
 def pipeline_to_dict(p: PipelineEntry):
     c = p.candidate
@@ -61,16 +69,16 @@ def pipeline_to_dict(p: PipelineEntry):
         "updated_at": p.updated_at.isoformat() if p.updated_at else (p.created_at.isoformat() if p.created_at else None),
     }
 
+
 @router.post("/run")
-def run_matching(body: MatchRequest, db: Session = Depends(get_db)):
+def run_matching(body: MatchRequest, recruiter: User = Depends(require_recruiter), db: Session = Depends(get_db)):
     """Run AI matching for all candidates in a job's pipeline."""
     job = db.query(Job).filter_by(id=body.job_id).first()
     if not job:
         raise HTTPException(404, "Job not found")
 
-    # Get pipeline entries for this job+recruiter
     entries = db.query(PipelineEntry).filter_by(
-        job_id=body.job_id, recruiter_id=body.recruiter_id
+        job_id=body.job_id, recruiter_id=recruiter.id
     ).all()
 
     if not entries:
@@ -107,13 +115,11 @@ def run_matching(body: MatchRequest, db: Session = Depends(get_db)):
 
     results = call_gpt(prompt)
     if not isinstance(results, list):
-        # Try to extract array from dict
         if isinstance(results, dict):
             results = results.get("candidates", results.get("results", []))
         if not isinstance(results, list):
             raise HTTPException(500, "AI returned unexpected format")
 
-    # Update pipeline entries with scores
     updated = []
     for r in results:
         cid = r.get("candidate_id")
@@ -131,19 +137,22 @@ def run_matching(body: MatchRequest, db: Session = Depends(get_db)):
     db.commit()
     return {"status": "completed", "results": sorted(updated, key=lambda x: x["ai_score"] or 0, reverse=True)}
 
-@router.get("/pipeline/{job_id}/{recruiter_id}")
-def get_pipeline(job_id: str, recruiter_id: str, db: Session = Depends(get_db)):
-    """Get all pipeline entries for a job."""
-    entries = db.query(PipelineEntry).filter_by(
-        job_id=job_id, recruiter_id=recruiter_id
-    ).all()
+
+@router.get("/pipeline/{job_id}")
+def get_pipeline(job_id: str, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
+    """Get pipeline entries for a job. Recruiters see their own, admins see all."""
+    if user.role == "admin":
+        entries = db.query(PipelineEntry).filter_by(job_id=job_id).all()
+    else:
+        entries = db.query(PipelineEntry).filter_by(job_id=job_id, recruiter_id=user.id).all()
     return [pipeline_to_dict(e) for e in entries]
 
+
 @router.post("/add-candidate")
-def add_candidate_to_pipeline(body: AddCandidateRequest, db: Session = Depends(get_db)):
+def add_candidate_to_pipeline(body: AddCandidateRequest, recruiter: User = Depends(require_recruiter), db: Session = Depends(get_db)):
     """Add a candidate to a job's pipeline."""
     existing = db.query(PipelineEntry).filter_by(
-        job_id=body.job_id, candidate_id=body.candidate_id, recruiter_id=body.recruiter_id
+        job_id=body.job_id, candidate_id=body.candidate_id, recruiter_id=recruiter.id
     ).first()
     if existing:
         return {"status": "already_in_pipeline", "pipeline_id": existing.id}
@@ -152,7 +161,7 @@ def add_candidate_to_pipeline(body: AddCandidateRequest, db: Session = Depends(g
         id=str(uuid.uuid4()),
         job_id=body.job_id,
         candidate_id=body.candidate_id,
-        recruiter_id=body.recruiter_id,
+        recruiter_id=recruiter.id,
         stage="sourced",
     )
     db.add(entry)
@@ -160,8 +169,9 @@ def add_candidate_to_pipeline(body: AddCandidateRequest, db: Session = Depends(g
     db.refresh(entry)
     return {"status": "added", "pipeline_id": entry.id}
 
+
 @router.post("/update-stage")
-def update_stage(body: StageUpdateRequest, db: Session = Depends(get_db)):
+def update_stage(body: StageUpdateRequest, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     """Move a candidate to a different pipeline stage."""
     valid_stages = ["sourced", "screened", "interviewed", "offered", "hired"]
     if body.stage not in valid_stages:
@@ -173,8 +183,9 @@ def update_stage(body: StageUpdateRequest, db: Session = Depends(get_db)):
     db.commit()
     return {"status": "updated", "stage": body.stage}
 
+
 @router.post("/outreach")
-def draft_outreach(body: OutreachRequest, db: Session = Depends(get_db)):
+def draft_outreach(body: OutreachRequest, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     """Generate a personalized outreach message."""
     job = db.query(Job).filter_by(id=body.job_id).first()
     candidate = db.query(Candidate).filter_by(id=body.candidate_id).first()
@@ -192,8 +203,9 @@ def draft_outreach(body: OutreachRequest, db: Session = Depends(get_db)):
     message = call_gpt_text(prompt)
     return {"message": message}
 
+
 @router.post("/interview-questions")
-def get_interview_questions(body: InterviewQRequest, db: Session = Depends(get_db)):
+def get_interview_questions(body: InterviewQRequest, user: User = Depends(require_active_user), db: Session = Depends(get_db)):
     """Generate interview questions for a role."""
     job = db.query(Job).filter_by(id=body.job_id).first()
     if not job:

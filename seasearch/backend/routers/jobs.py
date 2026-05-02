@@ -1,23 +1,34 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
+"""
+Job routes — admins create/manage, recruiters browse/pick.
+"""
+import uuid
 from typing import Optional
-import uuid, math
 
-from db import get_db
-from models import Job, User, PickedRole
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
 from ai import call_gpt
+from auth import get_current_user, require_admin, require_recruiter
+from db import get_db
+from models import Job, PickedRole, User
 from prompts import STRUCTURE_JOB_PROMPT
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
+
 class RawJobInput(BaseModel):
     raw_input: str
-    client_id: str
+
 
 class PickRoleInput(BaseModel):
     job_id: str
-    recruiter_id: str
+
+
+class JobStatusInput(BaseModel):
+    job_id: str
+    status: str  # "active" | "closed" | "draft"
+
 
 def compute_reward(salary_min: str, salary_max: str, pct: float):
     try:
@@ -27,13 +38,14 @@ def compute_reward(salary_min: str, salary_max: str, pct: float):
     except Exception:
         return "0", "0"
 
+
 def job_to_dict(job: Job, recruiter_id: str = None, db: Session = None):
     picked = False
     if recruiter_id and db:
         picked = db.query(PickedRole).filter_by(job_id=job.id, recruiter_id=recruiter_id).first() is not None
     return {
         "id": job.id,
-        "client_id": job.client_id,
+        "created_by": job.created_by,
         "title": job.title,
         "company": job.company,
         "location": job.location,
@@ -63,13 +75,12 @@ def job_to_dict(job: Job, recruiter_id: str = None, db: Session = None):
         "picked": picked,
     }
 
-@router.post("/structure")
-def structure_job(body: RawJobInput, db: Session = Depends(get_db)):
-    """AI structures a rough job description into a full listing."""
-    client_user = db.query(User).filter_by(id=body.client_id, role="client").first()
-    if not client_user:
-        raise HTTPException(404, "Client not found")
 
+# ── Admin routes ───────────────────────────────────────────────────────────────
+
+@router.post("/structure")
+def structure_job(body: RawJobInput, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """AI structures a rough job description into a full listing. Admin only."""
     prompt = STRUCTURE_JOB_PROMPT.format(raw_input=body.raw_input)
     data = call_gpt(prompt)
 
@@ -79,12 +90,12 @@ def structure_job(body: RawJobInput, db: Session = Depends(get_db)):
     reward_min, reward_max = compute_reward(
         data.get("salary_min", "0"),
         data.get("salary_max", "0"),
-        float(data.get("reward_pct", 18))
+        float(data.get("reward_pct", 18)),
     )
 
     job = Job(
         id=str(uuid.uuid4()),
-        client_id=body.client_id,
+        created_by=admin.id,
         raw_input=body.raw_input,
         title=data.get("title"),
         company=data.get("company"),
@@ -110,40 +121,76 @@ def structure_job(body: RawJobInput, db: Session = Depends(get_db)):
         reward_pct=data.get("reward_pct", 18),
         is_exclusive=data.get("is_exclusive", False),
         is_featured=data.get("is_featured", False),
+        status="draft",
     )
     db.add(job)
     db.commit()
     db.refresh(job)
     return job_to_dict(job)
 
+
+@router.post("/publish")
+def publish_job(body: JobStatusInput, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Change job status (publish, close, etc). Admin only."""
+    job = db.query(Job).filter_by(id=body.job_id).first()
+    if not job:
+        raise HTTPException(404, "Job not found")
+    if body.status not in ("active", "closed", "draft"):
+        raise HTTPException(400, "Invalid status")
+    job.status = body.status
+    if body.status == "active" and not job.approved_by:
+        job.approved_by = admin.id
+    db.commit()
+    return job_to_dict(job)
+
+
+@router.get("/admin/all")
+def list_all_jobs_admin(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """List ALL jobs (any status) for admin management."""
+    jobs = db.query(Job).order_by(Job.created_at.desc()).all()
+    return [job_to_dict(j) for j in jobs]
+
+
+# ── Recruiter routes ───────────────────────────────────────────────────────────
+
 @router.get("/")
-def list_jobs(recruiter_id: Optional[str] = None, db: Session = Depends(get_db)):
-    """List all active jobs."""
+def list_jobs(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """List all active jobs. Any authenticated user."""
     jobs = db.query(Job).filter_by(status="active").order_by(Job.created_at.desc()).all()
+    recruiter_id = user.id if user.role == "recruiter" else None
     return [job_to_dict(j, recruiter_id, db) for j in jobs]
 
+
 @router.get("/{job_id}")
-def get_job(job_id: str, recruiter_id: Optional[str] = None, db: Session = Depends(get_db)):
+def get_job(job_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     job = db.query(Job).filter_by(id=job_id).first()
     if not job:
         raise HTTPException(404, "Job not found")
+    recruiter_id = user.id if user.role == "recruiter" else None
     return job_to_dict(job, recruiter_id, db)
 
+
 @router.post("/pick")
-def pick_role(body: PickRoleInput, db: Session = Depends(get_db)):
+def pick_role(body: PickRoleInput, recruiter: User = Depends(require_recruiter), db: Session = Depends(get_db)):
     """Recruiter picks a role."""
-    existing = db.query(PickedRole).filter_by(job_id=body.job_id, recruiter_id=body.recruiter_id).first()
+    job = db.query(Job).filter_by(id=body.job_id, status="active").first()
+    if not job:
+        raise HTTPException(404, "Job not found or not active")
+    existing = db.query(PickedRole).filter_by(job_id=body.job_id, recruiter_id=recruiter.id).first()
     if existing:
         return {"status": "already_picked"}
-    pick = PickedRole(id=str(uuid.uuid4()), job_id=body.job_id, recruiter_id=body.recruiter_id)
+    pick = PickedRole(id=str(uuid.uuid4()), job_id=body.job_id, recruiter_id=recruiter.id)
     db.add(pick)
     db.commit()
     return {"status": "picked"}
 
-@router.get("/picked/{recruiter_id}")
-def get_picked_roles(recruiter_id: str, db: Session = Depends(get_db)):
-    """Get all roles picked by a recruiter."""
-    picks = db.query(PickedRole).filter_by(recruiter_id=recruiter_id).all()
+
+@router.get("/picked/mine")
+def get_my_picked_roles(recruiter: User = Depends(require_recruiter), db: Session = Depends(get_db)):
+    """Get all roles picked by the current recruiter."""
+    picks = db.query(PickedRole).filter_by(recruiter_id=recruiter.id).all()
     job_ids = [p.job_id for p in picks]
+    if not job_ids:
+        return []
     jobs = db.query(Job).filter(Job.id.in_(job_ids)).all()
-    return [job_to_dict(j, recruiter_id, db) for j in jobs]
+    return [job_to_dict(j, recruiter.id, db) for j in jobs]

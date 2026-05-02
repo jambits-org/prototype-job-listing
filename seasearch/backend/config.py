@@ -22,7 +22,12 @@ class Settings(BaseSettings):
     db_password: str = ""
 
     # App
-    access_code: str = "seasearch2026"
+    session_secret: str = "jambits-session-secret-change-me"
+    session_max_age: int = 86400 * 7  # 7 days
+
+    # Branding
+    app_name: str = "Jambits.io"
+    contact_email: str = "connect@jambits.io"
 
     @property
     def database_url(self) -> str:

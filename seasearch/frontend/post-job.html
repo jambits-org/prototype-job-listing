@@ -3,26 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SeaSearch — Post a Job</title>
+<title>PlaceBoard — Post a Job</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--sea-soft:#C5DFF5;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--jade-soft:#B8DFB9;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--violet:#2D1F6E;--violet-pale:#EEE9FB;--gold:#6B4F00;--gold-pale:#FDF8E1;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:10px;--rsm:6px;}
+:root{--ink:#0D0C0A;--ink2:#2A2926;--ink3:#6B6860;--mist:#F9F8F5;--mist2:#F2F0EC;--wire:#E0DDD6;--wire2:#C8C4BC;--sea:#0B4F8A;--sea2:#1A6DB5;--sea3:#3589D4;--sea-pale:#E8F2FB;--jade:#1A4D1E;--jade2:#2E7D33;--jade-pale:#EAF4EB;--amber:#7A3B0A;--amber2:#B85C1A;--amber-pale:#FDF0E8;--ruby:#7A1A1A;--ruby-pale:#FBE8E8;--gold:#6B4F00;--gold-pale:#FDF8E1;--font:'DM Sans',sans-serif;--font-head:'Syne',sans-serif;--mono:'DM Mono',monospace;--r:10px;--rsm:6px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--mist2);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
 .nav{height:52px;background:var(--ink);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--ink2)}
-.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+.nav-logo{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
 .nav-logo span{color:#3589D4}
-.nav-sep{width:1px;height:18px;background:var(--ink2)}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:#4CAF52}
+.admin-badge{font-size:9px;background:var(--amber2);color:#fff;padding:2px 8px;border-radius:10px;font-family:var(--mono);margin-left:6px}
 .nav-link{font-size:12px;padding:5px 10px;border-radius:6px;color:#D4D0C8;cursor:pointer}
-.nav-link:hover,.nav-link.on{background:var(--sea);color:#fff}
+.nav-link:hover,.nav-link.on{background:var(--amber2);color:#fff}
 .nav-right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.nav-av{width:30px;height:30px;border-radius:50%;background:var(--sea);color:#E8F2FB;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:pointer}
+.nav-av{width:30px;height:30px;border-radius:50%;background:var(--amber2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.nav-logout{font-size:11px;padding:4px 10px;border-radius:4px;border:1px solid #3A3835;background:transparent;color:#888;cursor:pointer;font-family:var(--font)}
+.nav-logout:hover{color:#fff}
 .page{max-width:900px;margin:0 auto;padding:28px 24px}
 .page-title{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:4px}
 .page-sub{font-size:13px;color:var(--ink3);margin-bottom:28px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:700px){.two-col{grid-template-columns:1fr}}
-/* Input card */
 .icard{background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:20px}
 .icard-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;gap:6px}
 .icard-sub{font-size:11px;color:var(--ink3);margin-bottom:14px}
@@ -32,9 +35,8 @@ textarea::placeholder{color:var(--wire2)}
 .ai-btn{display:flex;align-items:center;gap:8px;padding:10px 18px;background:var(--sea);color:#fff;border:none;border-radius:var(--rsm);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);margin-top:12px;transition:background .15s}
 .ai-btn:hover{background:var(--sea2)}
 .ai-btn:disabled{opacity:.6;cursor:not-allowed}
-.ai-btn .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* Preview card */
 .preview{background:#fff;border:1px solid var(--wire);border-radius:var(--r);overflow:hidden;display:none}
 .preview-bar{height:3px;background:var(--sea2)}
 .preview-body{padding:20px}
@@ -43,7 +45,6 @@ textarea::placeholder{color:var(--wire2)}
 .adot{width:7px;height:7px;border-radius:50%;background:#4CAF52;flex-shrink:0}
 .badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
 .b-sea{background:var(--sea-pale);color:var(--sea)}
-.b-jade{background:var(--jade-pale);color:var(--jade)}
 .b-amber{background:var(--amber-pale);color:var(--amber)}
 .b-gold{background:var(--gold-pale);color:var(--gold)}
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
@@ -54,9 +55,6 @@ textarea::placeholder{color:var(--wire2)}
 .flag-item{font-size:11px;padding:5px 10px;border-radius:var(--rsm);line-height:1.5}
 .fg{background:var(--jade-pale);color:var(--jade)}
 .fr{background:var(--ruby-pale);color:var(--ruby)}
-.qa-item{background:var(--mist2);border-radius:var(--rsm);padding:8px 12px;margin-bottom:5px;border:1px solid var(--wire)}
-.qa-num{font-size:10px;font-weight:500;color:var(--ink3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
-.qa-txt{font-size:12px;color:var(--ink)}
 .tags-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
 .tag{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--mist2);color:var(--ink3);border:1px solid var(--wire)}
 .reward-box{background:var(--mist2);border-radius:var(--rsm);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
@@ -65,30 +63,20 @@ textarea::placeholder{color:var(--wire2)}
 .publish-btn{width:100%;padding:11px;font-size:13px;font-weight:500;background:var(--jade2);color:#fff;border:none;border-radius:var(--rsm);cursor:pointer;font-family:var(--font);margin-top:4px;transition:background .15s}
 .publish-btn:hover{background:var(--jade)}
 .publish-btn:disabled{opacity:.6;cursor:not-allowed}
-/* Jobs list */
-.jobs-section{margin-top:32px}
-.jobs-section-title{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.jlist{display:flex;flex-direction:column;gap:8px}
-.jrow{background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:border-color .15s}
-.jrow:hover{border-color:var(--wire2)}
-.jrow-logo{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;border:1px solid var(--wire)}
-.jrow-body{flex:1}
-.jrow-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
-.jrow-co{font-size:11px;color:var(--ink3)}
-.jrow-right{text-align:right;flex-shrink:0}
-.jrow-rew{font-size:12px;font-weight:600;color:var(--ink);font-family:var(--font-head)}
-.jrow-date{font-size:10px;color:var(--ink3);margin-top:2px;font-family:var(--mono)}
+.draft-note{font-size:11px;color:var(--ink3);text-align:center;margin-top:8px}
 .empty{text-align:center;padding:32px;color:var(--ink3);font-size:13px}
 </style>
 </head>
 <body>
 <nav class="nav">
-  <div class="nav-logo" onclick="window.location.href='/post-job.html'">Sea<span>Search</span></div>
-  <div class="nav-sep"></div>
-  <div class="nav-link on">Post a Job</div>
-  <div class="nav-link" onclick="window.location.href='/post-job.html'">My Jobs</div>
+  <a class="nav-logo" href="/admin-dashboard"><div class="nav-dot"></div>Place<span>Board</span><span class="admin-badge" id="admin-badge">ADMIN</span></a>
+  <a class="nav-link" href="/admin-dashboard" id="nav-dash">Dashboard</a>
+  <a class="nav-link" href="/admin-recruiters" id="nav-rec">Recruiters</a>
+  <a class="nav-link" href="/admin-jobs" id="nav-jobs">Jobs</a>
+  <a class="nav-link on" href="/post-job">Post job</a>
   <div class="nav-right">
-    <div class="nav-av" id="nav-av">JT</div>
+    <div class="nav-av" id="nav-av">—</div>
+    <button class="nav-logout" onclick="logout()">Log out</button>
   </div>
 </nav>
 
@@ -97,52 +85,34 @@ textarea::placeholder{color:var(--wire2)}
   <div class="page-sub">Describe the role in plain language — AI will structure it into a full listing</div>
 
   <div class="two-col">
-    <!-- Input -->
     <div class="icard">
       <div class="icard-title">⚡ Describe the role</div>
       <div class="icard-sub">Write anything — job title, requirements, salary, location. The more detail the better.</div>
-      <textarea id="raw-input" placeholder="e.g. We need a Chief HR Officer for our bank in Singapore. Must have 20+ years experience in HR leadership, banking background essential. Regional SEA experience required. Salary around 380K-500K SGD. Board level role."></textarea>
+      <textarea id="raw-input" placeholder="e.g. We need a Chief HR Officer for our bank in Singapore. Must have 20+ years experience in HR leadership, banking background essential. Salary around 380K-500K SGD."></textarea>
       <button class="ai-btn" id="ai-btn" onclick="structureJob()">
         <div class="spinner" id="spinner"></div>
         <span id="ai-btn-txt">⚙ Generate with AI →</span>
       </button>
     </div>
 
-    <!-- Preview -->
     <div>
       <div class="preview" id="preview">
         <div class="preview-bar" id="preview-bar"></div>
         <div class="preview-body">
           <div class="pv-co" id="pv-co"></div>
-          <div class="pv-title">
-            <div class="adot"></div>
-            <span id="pv-title"></span>
-            <span class="badge b-sea" id="pv-excl" style="display:none">⭐ Exclusive</span>
-          </div>
+          <div class="pv-title"><div class="adot"></div><span id="pv-title"></span></div>
           <div class="chips" id="pv-chips"></div>
           <div class="pv-desc" id="pv-desc"></div>
-
           <div class="section-lbl">Screening flags</div>
           <div class="flags-grid" id="pv-flags"></div>
-
-          <div class="section-lbl">Screening Q&A</div>
-          <div id="pv-qa"></div>
-
           <div class="section-lbl">Tags</div>
           <div class="tags-row" id="pv-tags"></div>
-
           <div class="reward-box">
-            <div>
-              <div class="rew-lbl">Recruiter reward</div>
-              <div class="rew-val" id="pv-reward">—</div>
-            </div>
-            <div style="text-align:right">
-              <div class="rew-lbl">Salary range</div>
-              <div class="rew-val" id="pv-salary">—</div>
-            </div>
+            <div><div class="rew-lbl">Recruiter reward</div><div class="rew-val" id="pv-reward">—</div></div>
+            <div style="text-align:right"><div class="rew-lbl">Salary range</div><div class="rew-val" id="pv-salary">—</div></div>
           </div>
-
           <button class="publish-btn" id="publish-btn" onclick="publishJob()">✓ Publish this listing →</button>
+          <div class="draft-note">Job is saved as draft. Click publish to make it live for recruiters.</div>
         </div>
       </div>
       <div id="preview-placeholder" style="background:#fff;border:1px solid var(--wire);border-radius:var(--r);padding:40px;text-align:center;color:var(--ink3);font-size:13px">
@@ -151,56 +121,33 @@ textarea::placeholder{color:var(--wire2)}
       </div>
     </div>
   </div>
-
-  <!-- My jobs list -->
-  <div class="jobs-section">
-    <div class="jobs-section-title">📋 Your posted jobs <span id="jobs-count" style="font-size:11px;color:var(--ink3);font-weight:400"></span></div>
-    <div class="jlist" id="jlist">
-      <div class="empty">Loading your jobs…</div>
-    </div>
-  </div>
 </div>
 
 <script src="/static/app.js"></script>
 <script>
-const session = getSession();
-if (!session) { /* redirected */ }
-if (session && session.role !== 'client') {
-  // Allow but show switcher
-}
-if (session) {
-  document.getElementById('nav-av').textContent = session.avatar_initials || 'JT';
-}
-injectSwitcher();
-
+let currentUser = null;
 let currentJobData = null;
+
+(async () => {
+  currentUser = await requireAuth(['admin'], '/admin-login');
+  if (!currentUser) return;
+  document.getElementById('nav-av').textContent = currentUser.avatar_initials;
+})();
 
 async function structureJob() {
   const raw = document.getElementById('raw-input').value.trim();
   if (!raw) { alert('Please describe the role first.'); return; }
-
   const btn = document.getElementById('ai-btn');
   const spinner = document.getElementById('spinner');
   const btnTxt = document.getElementById('ai-btn-txt');
   btn.disabled = true;
   spinner.style.display = 'block';
   btnTxt.textContent = 'AI is structuring…';
-
   try {
-    const res = await fetch(`${API}/jobs/structure`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ raw_input: raw, client_id: session.id })
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'API error');
-    }
-    const job = await res.json();
+    const job = await apiPost('/jobs/structure', { raw_input: raw });
     currentJobData = job;
     renderPreview(job);
-    loadMyJobs();
-  } catch(e) {
+  } catch (e) {
     alert('Error: ' + e.message);
   } finally {
     btn.disabled = false;
@@ -211,92 +158,39 @@ async function structureJob() {
 
 function renderPreview(job) {
   document.getElementById('preview-placeholder').style.display = 'none';
-  const preview = document.getElementById('preview');
-  preview.style.display = 'block';
-
+  document.getElementById('preview').style.display = 'block';
   const [bg, fg] = logoStyle(job.company);
   document.getElementById('preview-bar').style.background = fg;
   document.getElementById('pv-co').textContent = `${job.company} — ${job.location}`;
   document.getElementById('pv-title').textContent = job.title;
-  document.getElementById('pv-excl').style.display = job.is_exclusive ? 'inline-flex' : 'none';
-
-  const chips = document.getElementById('pv-chips');
-  chips.innerHTML = `
+  document.getElementById('pv-chips').innerHTML = `
     <span class="chip">💼 ${job.employment_type}</span>
     <span class="chip">📍 ${job.location}</span>
     <span class="chip">💰 ${job.currency} ${fmtCurrency(job.salary_min, '')}–${fmtCurrency(job.salary_max, '')}</span>
-    <span class="chip">👥 ${job.openings} opening${job.openings > 1 ? 's' : ''}</span>
     <span class="badge b-amber" style="font-size:10px">${job.seniority}</span>
-    <span class="badge b-sea" style="font-size:10px">${job.industry}</span>
-  `;
-
+    <span class="badge b-sea" style="font-size:10px">${job.industry}</span>`;
   document.getElementById('pv-desc').textContent = job.description;
-
-  // Flags
-  const flagsEl = document.getElementById('pv-flags');
   const gf = (job.green_flags || []).slice(0, 3).map(f => `<div class="flag-item fg">✓ ${f}</div>`).join('');
   const rf = (job.red_flags || []).slice(0, 3).map(f => `<div class="flag-item fr">✕ ${f}</div>`).join('');
-  flagsEl.innerHTML = `<div>${gf}</div><div>${rf}</div>`;
-
-  // Q&A
-  const qaEl = document.getElementById('pv-qa');
-  qaEl.innerHTML = (job.screening_qa || []).slice(0, 5).map((q, i) =>
-    `<div class="qa-item"><div class="qa-num">Question ${i+1}</div><div class="qa-txt">${q.question}</div></div>`
-  ).join('');
-
-  // Tags
-  document.getElementById('pv-tags').innerHTML = (job.tags || []).map(t =>
-    `<span class="tag">${t}</span>`
-  ).join('');
-
-  // Reward
+  document.getElementById('pv-flags').innerHTML = `<div>${gf}</div><div>${rf}</div>`;
+  document.getElementById('pv-tags').innerHTML = (job.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
   document.getElementById('pv-reward').textContent = `${job.currency} ${fmtCurrency(job.reward_min, '')}–${fmtCurrency(job.reward_max, '')}`;
   document.getElementById('pv-salary').textContent = `${job.currency} ${fmtCurrency(job.salary_min, '')}–${fmtCurrency(job.salary_max, '')}`;
 }
 
 async function publishJob() {
   if (!currentJobData) return;
-  alert(`✓ Job "${currentJobData.title}" is now live on the platform.\n\nRecruiters can now find and pick this role.`);
-  document.getElementById('raw-input').value = '';
-  document.getElementById('preview').style.display = 'none';
-  document.getElementById('preview-placeholder').style.display = 'block';
-  currentJobData = null;
-}
-
-async function loadMyJobs() {
   try {
-    const res = await fetch(`${API}/jobs/`);
-    const jobs = await res.json();
-    const myJobs = jobs.filter(j => j.client_id === session.id);
-    const el = document.getElementById('jlist');
-    document.getElementById('jobs-count').textContent = `(${myJobs.length})`;
-    if (!myJobs.length) {
-      el.innerHTML = '<div class="empty">No jobs posted yet. Use the form above to create your first listing.</div>';
-      return;
-    }
-    el.innerHTML = myJobs.map(j => {
-      const [bg, fg] = logoStyle(j.company);
-      const initials = (j.company || '').slice(0,2).toUpperCase();
-      return `
-        <div class="jrow" onclick="window.location.href='/job-listings.html'">
-          <div class="jrow-logo" style="background:${bg};color:${fg};border-color:${fg}33">${initials}</div>
-          <div class="jrow-body">
-            <div class="jrow-title">${j.title}</div>
-            <div class="jrow-co">${j.company} · ${j.location} · ${j.seniority}</div>
-          </div>
-          <div class="jrow-right">
-            <div class="jrow-rew">${j.currency} ${fmtCurrency(j.reward_min, '')}–${fmtCurrency(j.reward_max, '')}</div>
-            <div class="jrow-date">${timeAgo(j.created_at)}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  } catch(e) {
-    document.getElementById('jlist').innerHTML = '<div class="empty">Could not load jobs.</div>';
+    await apiPost('/jobs/publish', { job_id: currentJobData.id, status: 'active' });
+    alert(`✓ "${currentJobData.title}" is now live. Recruiters can find and pick this role.`);
+    document.getElementById('raw-input').value = '';
+    document.getElementById('preview').style.display = 'none';
+    document.getElementById('preview-placeholder').style.display = 'block';
+    currentJobData = null;
+  } catch (e) {
+    alert('Error: ' + e.message);
   }
 }
-
-loadMyJobs();
 </script>
 </body>
 </html>
