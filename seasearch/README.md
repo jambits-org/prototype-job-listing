@@ -1,18 +1,52 @@
-# PlaceBoard — AI Recruitment Platform · Powered by Jambits.io
+# PlaceBoard — AI Recruitment Platform
 
-## Prerequisites
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/) installed
-- PostgreSQL database (Supabase or any Postgres)
-- OpenAI API key
+**Powered by [Jambits.io](https://jambits.io)**
+
+PlaceBoard is a recruitment platform for agencies that source executive candidates. AI handles job structuring, CV parsing, candidate matching, and outreach drafting — so agencies can place faster.
 
 ---
 
-## 1. Configure .env
+## What it does
 
-Edit `seasearch/.env`:
+| Feature | Who uses it | What happens |
+|---|---|---|
+| **Job structuring** | Admin | Paste a rough client brief → AI returns a fully structured listing with title, salary, requirements, flags, screening Q&A, reward calculation |
+| **CV parsing** | Recruiter | Paste a CV → AI extracts name, role, skills, experience, education into a structured candidate profile |
+| **Candidate matching** | Recruiter | AI scores every pipeline candidate against job requirements — overall %, breakdown by category, green/red flags |
+| **Outreach drafting** | Recruiter | AI writes a personalized outreach message referencing the candidate's background and the role's selling points |
+| **Pipeline management** | Both | 5-stage pipeline (Sourced → Screened → Interviewed → Offered → Hired) with Kanban board, candidate table, and stage controls |
+| **Access control** | Admin | Approve/reject recruiter registrations, publish/close jobs, monitor all pipelines |
+
+---
+
+## Two distinct flows
+
+**Admin flow** (amber theme)
+- `/admin-register` → `/admin-login` → `/admin-dashboard`
+- Post jobs, manage recruiters, publish listings, oversee pipelines
+
+**Recruiter flow** (green/blue theme)
+- `/register` → `/login` → `/dashboard`
+- Browse mandates, pick roles, upload CVs, run AI matching, manage pipeline
+
+Separate registration, login, pending approval, and dashboard pages for each role. Flows never merge.
+
+---
+
+## Setup
+
+### Prerequisites
+- Python 3.11+
+- [uv](https://docs.astral.sh/uv/)
+- PostgreSQL (Supabase or any Postgres)
+- OpenAI API key
+
+### Configure .env
+
+Create `seasearch/.env`:
 ```
 OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
 DB_HOST=your-db-host
 DB_PORT=5432
 DB_NAME=postgres
@@ -21,82 +55,44 @@ DB_PASSWORD=your-password
 SESSION_SECRET=change-this-to-a-random-string
 ```
 
----
-
-## 2. Install dependencies
+### Install and run
 
 ```bash
 cd seasearch
 uv sync
-```
-
----
-
-## 3. Seed the default admin
-
-On first startup, a default admin is created automatically:
-- Email: `admin@jambits.io`
-- Password: `admin123`
-
-Change the password after first login.
-
-To seed manually:
-```bash
-cd seasearch
-uv run python backend/seed.py
-```
-
----
-
-## 4. Run the backend
-
-```bash
-cd seasearch
 uv run uvicorn main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs
+Open http://localhost:8000
+
+### Default admin
+
+On first startup, a default admin is created:
+- **Email:** `admin@jambits.io`
+- **Password:** `admin123`
+
+Change the password after first login.
+
+### Reset database
+
+```bash
+cd seasearch
+uv run python -c "import sys; sys.path.insert(0,'backend'); from db import engine, Base; import models; Base.metadata.drop_all(engine); Base.metadata.create_all(engine); from seed import ensure_admin; ensure_admin()"
+```
 
 ---
 
-## 5. Open the app
+## Tech stack
 
-Visit: http://localhost:8000
-
----
-
-## User flows
-
-### As Admin
-1. Log in with admin credentials
-2. Post jobs on behalf of clients (AI structures from plain text)
-3. Publish/close/manage job listings
-4. Approve or reject recruiter registrations
-5. View all pipeline activity
-
-### As Recruiter
-1. Register at /register — account goes to pending approval
-2. Admin approves your account
-3. Log in → browse job listings → pick roles
-4. Upload CVs → AI parses candidate profiles
-5. Add candidates to role pipeline
-6. Run AI matching → see scores, flags, reasoning
-7. Draft outreach messages / generate interview questions
-8. Move candidates through pipeline stages (Sourced → Hired)
-
----
-
-## Architecture
-
-- **Backend**: FastAPI + SQLAlchemy + PostgreSQL
-- **Auth**: bcrypt password hashing + DB-backed sessions (cookie-based)
-- **AI**: OpenAI GPT-4o-mini for job structuring, CV parsing, candidate matching
-- **Rate limiting**: slowapi (60 req/min default)
-- **Frontend**: Vanilla HTML/CSS/JS (no framework)
-- **Deployment**: FastAPI Cloud compatible
+- **Backend:** FastAPI + SQLAlchemy + PostgreSQL
+- **Auth:** bcrypt password hashing + DB-backed sessions (cookie-based, no in-memory state)
+- **AI:** OpenAI GPT-4o-mini
+- **Rate limiting:** slowapi (60 req/min)
+- **Frontend:** Vanilla HTML/CSS/JS
+- **Deployment:** FastAPI Cloud compatible
 
 ---
 
 ## Contact
 
-connect@jambits.io
+**connect@jambits.io** · [jambits.io](https://jambits.io)
